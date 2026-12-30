@@ -26,4 +26,16 @@ public class Slide_Clone_Should
         var target = source.Clone();
         Assert.Equal(isSectionHeading, target.IsSectionHeading);
     }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(null)]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PreserveTheShowFooterOverride(bool? showFooter)
+    {
+        var source = new Entities.Slide() { ShowFooter = showFooter };
+        var target = source.Clone();
+        Assert.Equal(showFooter, target.ShowFooter);
+    }
 }

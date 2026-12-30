@@ -37,9 +37,13 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
             BackgroundTransition = slideDeck.BackgroundTransition.ToString(),
             BackgroundContent = slideDeck.BackgroundContent?.Id.ToString() ?? string.Empty,
             Format = slideDeck.Format.ToString(),
+            FooterDisplay = slideDeck.FooterDisplay.ToString(),
             SlideDeckUrl = slideDeck.SlideDeckUrl?.ToString() ?? string.Empty,
             Includes = slideDeck.Slides.OrderBy(s => s.Key)
                 .Select(s => new Include { Id = s.Value.Id.ToString(), IncludeType = Enumerations.IncludeType.Slide.ToString() })
+                .ToArray(),
+            Resources = slideDeck.Resources
+                .Select(resource => new Resource { Name = resource.Name, Type = resource.Type, Url = resource.Url })
                 .ToArray()
         };
 
@@ -71,6 +75,7 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
             Layout = slide.Layout.ToString(),
             NeverFullScreen = slide.NeverFullScreen,
             IsSectionHeading = slide.IsSectionHeading,
+            ShowFooter = slide.ShowFooter,
             Notes = slide.Notes,
             Title = slide.Title,
             TransitionIn = slide.TransitionIn.ToString(),

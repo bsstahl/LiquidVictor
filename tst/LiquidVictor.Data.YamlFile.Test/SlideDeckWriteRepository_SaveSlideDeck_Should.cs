@@ -36,6 +36,7 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
                 .Notes("Round trip notes")
                 .NeverFullScreen(true)
                 .IsSectionHeading(true)
+                .ShowFooter(false)
                 .ContentItems(new ContentItemsBuilder()
                     .Add(new ContentItemBuilder()
                         .Id(markdownId)
@@ -61,6 +62,7 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
                 .AspectRatio(AspectRatio.Standard)
                 .Transition(Transition.Fade)
                 .BackgroundTransition(Transition.Fancy)
+                .FooterDisplay(FooterDisplay.Never)
                 .BackgroundContent(new ContentItemBuilder()
                     .Id(deckBackgroundId)
                     .ContentType("image/png")
@@ -72,6 +74,17 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
                 .Slides(new SlidesBuilder()
                     .Add(expectedSlide))
                 .Build();
+            slideDeck.Resources.Add(new LiquidVictor.Entities.Resource
+            {
+                Name = "API Guide",
+                Type = "Documentation",
+                Url = "https://example.com/api"
+            });
+            slideDeck.Resources.Add(new LiquidVictor.Entities.Resource
+            {
+                Name = "Community",
+                Url = "https://example.com/community"
+            });
 
             var writeRepo = new SlideDeckWriteRepository(repoPath);
             writeRepo.SaveSlideDeck(slideDeck);
@@ -93,6 +106,27 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
             Assert.Equal(AspectRatio.Standard, result.AspectRatio);
             Assert.Equal(Transition.Fade, result.Transition);
             Assert.Equal(Transition.Fancy, result.BackgroundTransition);
+            Assert.Equal(FooterDisplay.Never, result.FooterDisplay);
+            Assert.Collection(result.Resources,
+                resource =>
+                {
+                    Assert.Equal("API Guide", resource.Name);
+                    Assert.Equal("Documentation", resource.Type);
+                    Assert.Equal("https://example.com/api", resource.Url);
+                },
+                resource =>
+                {
+                    Assert.Equal("Community", resource.Name);
+                    Assert.Equal("Other", resource.Type);
+                    Assert.Equal("https://example.com/community", resource.Url);
+                });
+
+            writeRepo.SaveSlideDeck(result);
+            var reloadedResult = readRepo.GetSlideDeck(slideDeckId);
+            Assert.Equal(
+                result.Resources.Select(resource => (resource.Name, resource.Type, resource.Url)),
+                reloadedResult.Resources.Select(resource => (resource.Name, resource.Type, resource.Url)));
+
             Assert.NotNull(result.BackgroundContent);
             Assert.Equal(deckBackgroundId, result.BackgroundContent!.Id);
             Assert.Equal("image/png", result.BackgroundContent.ContentType);
@@ -112,6 +146,7 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
             Assert.Equal("Round trip notes", slide.Notes);
             Assert.True(slide.NeverFullScreen);
             Assert.True(slide.IsSectionHeading);
+            Assert.False(slide.ShowFooter);
 
             var contentItems = slide.ContentItems.Select(ci => ci.Value).ToDictionary(ci => ci.Id);
             Assert.Equal(2, contentItems.Count);

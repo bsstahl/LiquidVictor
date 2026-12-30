@@ -35,6 +35,7 @@ public class SlideBuilder
             Layout = _slide.Layout,
             NeverFullScreen = _slide.NeverFullScreen,
             IsSectionHeading = _slide.IsSectionHeading,
+            ShowFooter = _slide.ShowFooter,
             Notes = _slide.Notes,
             Title = _slide.Title,
             TransitionIn = _slide.TransitionIn,
@@ -164,6 +165,12 @@ public class SlideBuilder
     public SlideBuilder IsSectionHeading(bool value)
     {
         _slide.IsSectionHeading = value;
+        return this;
+    }
+
+    public SlideBuilder ShowFooter(bool? value)
+    {
+        _slide.ShowFooter = value;
         return this;
     }
 

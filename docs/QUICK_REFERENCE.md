@@ -141,7 +141,9 @@ dotnet restore src\LiquidVictor.sln
 ### Data Layer Projects
 - `LiquidVictor.Data.YamlFile` - File-based YAML storage
 - `LiquidVictor.Data.Postgres` - PostgreSQL storage
-- `LiquidVictor.Data.Hardcoded` - In-memory test data
+
+### Test Libraries
+- `LiquidVictor.Data.Test` - Shared data test helpers and an in-memory read repository
 
 ### Output Projects
 - `LiquidVictor.Output.RevealJs.*` - RevealJS presentation output
@@ -149,5 +151,6 @@ dotnet restore src\LiquidVictor.sln
 
 ## See Also
 - [README.md](../README.md) - Main project documentation
+- [themes.md](./themes.md) - Theme selection, RevealJS template customization, and output-target support
 - [VERSION_MANAGEMENT.md](./VERSION_MANAGEMENT.md) - Detailed version management guide
 - [latex-support.md](./latex-support.md) - LaTeX math rendering guide

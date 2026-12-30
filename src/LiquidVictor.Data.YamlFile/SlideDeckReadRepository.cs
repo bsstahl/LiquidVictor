@@ -89,6 +89,10 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
         var result = new Entities.SlideDeck(slideDeckId, slideDeck.Title, slideDeck.SubTitle, slideDeck.Presenter, slideDeck.ThemeName, slideDeckUri, slideDeck.PrintLinkText, slideDeckTransition, aspectRatio, includes.OrderBy(i => 0));
         result.BackgroundTransition = slideDeckBackgroundTransition;
         result.BackgroundContent = slideDeckBackgroundContentId.HasValue ? this.GetContentItem(slideDeckBackgroundContentId.Value) : null;
+        result.FooterDisplay = slideDeck.GetFooterDisplay();
+        result.FooterDisplay = slideDeck.GetFooterDisplay();
+        foreach (var resource in slideDeck.Resources)
+            result.Resources.Add(new Entities.Resource { Name = resource.Name, Type = resource.Type, Url = resource.Url });
 
         return result;
     }
@@ -142,7 +146,8 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
             BackgroundTransitionOut = slide.GetBackgroundTransitionOut(),
             BackgroundContent = backgroundContentItemId.HasValue ? this.GetContentItem(backgroundContentItemId.Value) : null,
             NeverFullScreen = slide.NeverFullScreen,
-            IsSectionHeading = slide.IsSectionHeading
+            IsSectionHeading = slide.IsSectionHeading,
+            ShowFooter = slide.ShowFooter
         };
 
         contentItems.ForEach(ci => slideResult.ContentItems.Add(ci));
