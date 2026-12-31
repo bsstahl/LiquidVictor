@@ -254,6 +254,7 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
             && left.BackgroundTransitionOut == right.BackgroundTransitionOut
             && left.Notes == right.Notes
             && left.NeverFullScreen == right.NeverFullScreen
+            && left.IsSectionHeading == right.IsSectionHeading
             && AreEquivalent(left.BackgroundContent, right.BackgroundContent)
             && leftContentItems.Length == rightContentItems.Length
             && leftContentItems.Zip(rightContentItems).All(items =>
