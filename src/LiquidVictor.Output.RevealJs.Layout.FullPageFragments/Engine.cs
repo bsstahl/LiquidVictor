@@ -45,11 +45,14 @@ namespace LiquidVictor.Output.RevealJs.Layout.FullPageFragments
             sb.AppendLine(slide.Notes.AsNotesSection(_pipeline));
 
             var textContentItems = slide.ContentItems.OrderBy(ci => ci.Key).Where(ci => ci.Value.ContentType.StartsWith("text", StringComparison.OrdinalIgnoreCase));
+            var isFirstItem = true;
             foreach (var contentItem in textContentItems)
             {
+                // The first item is displayed when the slide loads; subsequent items are revealed one at a time
                 sb.AppendLine("<tr><td>");
-                sb.AppendLine(Markdig.Markdown.ToHtml($"{{.fragment}}\r\n{contentItem.Value.Content.AsString()}", _pipeline));
+                sb.AppendLine(contentItem.Value.AsFragmentHtml(_pipeline, !isFirstItem));
                 sb.AppendLine("</td></tr>");
+                isFirstItem = false;
             }
             sb.AppendLine("</table></section>\r\n");
 

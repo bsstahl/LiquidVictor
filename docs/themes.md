@@ -323,9 +323,11 @@ Inspect the generated HTML before choosing selectors. Layout names appear in HTM
 | --- | --- |
 | `Title` | Deck title heading, subtitle, presentation URL, presenter, and optional print link. The generated title slide inherits the deck background. |
 | `FullPage` | Title block, followed by Markdown HTML and/or image elements. Eligible solo images can become backgrounds when `--MakeSoloImagesFullScreen` is enabled. |
-| `FullPageFragments` | A full-width table of text Content Items with fragment markup. |
+| `FullPageFragments` | A full-width table of text Content Items; every item after the first has fragment markup. |
 | `ImageLeft` | Table with an image cell followed by a text cell. |
 | `ImageRight` | Table with a text cell followed by image cells. |
+| `ImageLeftFragments` | Same structure as `ImageLeft`; every text item after the first has fragment markup. |
+| `ImageRightFragments` | Same structure as `ImageRight`; every text item after the first has fragment markup. |
 | `ImageWithCaption` | First image and first text caption; the caption is wrapped in an `h2`. |
 | `MultiColumn` | Table with one top-aligned cell per Content Item. |
 | `MultiSlide` | Nested sections (vertical slides), one per Content Item; the first item title uses `h1`, subsequent titles use `h3`. The parent slide title is ignored. |
@@ -489,6 +491,7 @@ For a future output target, document its own asset format, selection semantics, 
 * [HTML shell](../Templates/RevealJS/index.html), [theme directory](../Templates/RevealJS/dist/theme), and [Sass sources](../Templates/RevealJS/css/theme/source): actual bundled resources.
 * [Slide background helper](../src/LiquidVictor.Output.RevealJs/Extensions/SlideExtensions.cs) and [deck size/title helpers](../src/LiquidVictor.Output.RevealJs/Extensions/SlideDeckExtensions.cs): background precedence and dimensions.
 * [MultiSlide layout](../src/LiquidVictor.Output.RevealJs.Layout.MultiSlide/Engine.cs) and [FullPage layout](../src/LiquidVictor.Output.RevealJs.Layout.FullPage/Engine.cs): alignment hooks and fullscreen image behavior.
+* [Fragment markup helper](../src/LiquidVictor.Output.RevealJs/Extensions/ContentItemExtensions.cs), used by the `FullPageFragments`, `ImageLeftFragments`, and `ImageRightFragments` layouts: which text items receive the reveal.js `fragment` class.
 * [Quick reference](./QUICK_REFERENCE.md) and [LaTeX support](./latex-support.md): related workflows.
 
 ### RevealJS references
