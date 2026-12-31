@@ -121,7 +121,7 @@ namespace LiquidVictor.Entities
             return clone;
         }
 
-        public SlideDeck SelectVariant(Format? format = null, IEnumerable<string>? flags = null)
+        public SlideDeck SelectVariant(Format? format = null, IEnumerable<string>? flags = null, Uri? slideDeckUrl = null)
         {
             var effectiveFormat = format ?? this.Format;
             if (!Enum.IsDefined(effectiveFormat))
@@ -133,7 +133,7 @@ namespace LiquidVictor.Entities
                 .OrderBy(_ => 0);
 
             var result = new SlideDeck(this.Id, this.Title, this.SubTitle, this.Presenter, this.ThemeName,
-                this.SlideDeckUrl, this.PrintLinkText, this.Transition, this.AspectRatio, effectiveFormat, includes)
+                slideDeckUrl ?? this.SlideDeckUrl, this.PrintLinkText, this.Transition, this.AspectRatio, effectiveFormat, includes)
             {
                 BackgroundTransition = this.BackgroundTransition,
                 BackgroundContent = this.BackgroundContent,

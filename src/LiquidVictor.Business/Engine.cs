@@ -27,6 +27,11 @@ public class Engine(IServiceProvider services, ILogger<Engine>? logger = null) :
 
     public string BuildPresentation(Guid slideDeckId, string presentationPath, Format? format, IEnumerable<string> flags)
     {
+        return this.BuildPresentation(slideDeckId, presentationPath, format, flags, null);
+    }
+
+    public string BuildPresentation(Guid slideDeckId, string presentationPath, Format? format, IEnumerable<string> flags, Uri? slideDeckUrl)
+    {
         // Load a slide deck from a source repository
         // and build it into a RevealJS presentation
         var readRepo = _services.GetReadRepo();
@@ -35,7 +40,7 @@ public class Engine(IServiceProvider services, ILogger<Engine>? logger = null) :
         var skipOutput = string.IsNullOrWhiteSpace(presentationPath);
 
         var sourceDeck = readRepo.GetSlideDeck(slideDeckId);
-        var slideDeck = sourceDeck.SelectVariant(format, flags);
+        var slideDeck = sourceDeck.SelectVariant(format, flags, slideDeckUrl);
         LogBuilding(_logger, slideDeck.Id, slideDeck.Title, slideDeck.Format, null);
         if (skipOutput)
         {

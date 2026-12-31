@@ -6,6 +6,8 @@ sealed internal class Configuration
 
     public List<string> Defines { get; } = [];
 
+    public Uri? SlideDeckUrl { get; set; }
+
     public bool BuildTitleSlide { get; set; } = true;
 
     public bool BuildIndexSlide { get; set; } = true;

@@ -9,11 +9,12 @@ public class SlideDeckVariantArguments_Should
     [Trait("Category", "Unit")]
     public void ParseFormatAndRepeatedDefineArguments()
     {
-        var (command, config) = new[] { "Build", "-Format:Keynote", "-Define:Appendix", "-Define:Exercises" }.Parse();
+        var (command, config) = new[] { "Build", "-Format:Keynote", "-Define:Appendix", "-Define:Exercises", "-SlideDeckUrl:https://example.com/keynote" }.Parse();
 
         Assert.Equal(Command.Build, command);
         Assert.Equal(Format.Keynote, config.Format);
         Assert.Equal(["Appendix", "Exercises"], config.Defines);
+        Assert.Equal(new Uri("https://example.com/keynote"), config.SlideDeckUrl);
     }
 
     [Theory]
@@ -25,6 +26,17 @@ public class SlideDeckVariantArguments_Should
         var exception = Assert.Throws<ArgumentException>(() => new[] { "Build", argument }.Parse());
 
         Assert.Contains("Invalid presentation format", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("-SlideDeckUrl:not a url")]
+    [InlineData("-SlideDeckUrl:")]
+    [Trait("Category", "Unit")]
+    public void RejectInvalidSlideDeckUrlArguments(string argument)
+    {
+        var exception = Assert.Throws<ArgumentException>(() => new[] { "Build", argument }.Parse());
+
+        Assert.Contains("Invalid SlideDeckUrl", exception.Message);
     }
 
     [Fact]

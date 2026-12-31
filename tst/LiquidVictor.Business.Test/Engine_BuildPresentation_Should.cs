@@ -41,6 +41,30 @@ public class Engine_BuildPresentation_Should
         Assert.Equal(2, deck.Slides.Count);
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void ApplySlideDeckUrlOverrideWithoutMutatingSourceDeck()
+    {
+        var originalUrl = new Uri("https://example.com/original");
+        var overrideUrl = new Uri("https://example.com/keynote");
+        var slide = new SlideBuilder().Id(Guid.NewGuid()).Build();
+        var deck = new SlideDeck(
+            Guid.NewGuid(), "Build URL test", string.Empty, string.Empty, "black",
+            originalUrl, string.Empty, Transition.Slide, AspectRatio.Widescreen,
+            Format.Session,
+            new[] { new DeckInclude(slide.Id, IncludeType.Slide, [slide]) }.OrderBy(_ => 0));
+        var presentationBuilder = new CapturePresentationBuilder();
+        var services = new ServiceCollection()
+            .AddSingleton<ISlideDeckReadRepository>(new SlideDeckRepository([deck]))
+            .AddSingleton<IPresentationBuilder>(presentationBuilder)
+            .BuildServiceProvider();
+
+        new Engine(services).BuildPresentation(deck.Id, string.Empty, null, [], overrideUrl);
+
+        Assert.Equal(overrideUrl, presentationBuilder.SlideDeck?.SlideDeckUrl);
+        Assert.Equal(originalUrl, deck.SlideDeckUrl);
+    }
+
     private sealed class CapturePresentationBuilder : IPresentationBuilder
     {
         public SlideDeck? SlideDeck { get; private set; }

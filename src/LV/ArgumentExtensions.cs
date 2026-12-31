@@ -69,6 +69,13 @@ internal static class ArgumentExtensions
                     throw new ArgumentException("A content-selection flag must not be empty.", nameof(args));
                 config.Defines.Add(flag);
             }
+            else if (arg.StartsWith("-SLIDEDECKURL:", StringComparison.Ordinal))
+            {
+                var slideDeckUrl = args[i][14..];
+                if (!Uri.TryCreate(slideDeckUrl, UriKind.Absolute, out var parsedSlideDeckUrl))
+                    throw new ArgumentException($"Invalid SlideDeckUrl '{slideDeckUrl}'. An absolute URI is required.", nameof(args));
+                config.SlideDeckUrl = parsedSlideDeckUrl;
+            }
             else if (arg.StartsWith("-SLIDEID:", StringComparison.Ordinal))
                 config.SlideId = Guid.Parse(args[i][9..]);
             else if (arg.StartsWith("-CONTENTITEMID:", StringComparison.Ordinal))

@@ -68,10 +68,10 @@ Includes:
 
 Conditions are ORed. Exclusions apply to each include occurrence, so repeated slide or block IDs can have different rules. Blocks remain unchanged when included.
 
-The build format overrides the deck's `Format`; if omitted, the deck format is used, defaulting to `Session` when it is not specified. Pass content-selection flags with repeatable `-Define` arguments:
+The build format overrides the deck's `Format`; if omitted, the deck format is used, defaulting to `Session` when it is not specified. Pass content-selection flags with repeatable `-Define` arguments. `-SlideDeckUrl` can override the deck URL for that build without changing the saved deck:
 
 ```sh
-dotnet run --project src/LV/LV.csproj -- Build -SlideDeckId:<deck-guid> -PresentationPath:<output-directory> -Format:Keynote -Define:OmitDetails
+dotnet run --project src/LV/LV.csproj -- Build -SlideDeckId:<deck-guid> -PresentationPath:<output-directory> -Format:Keynote -Define:OmitDetails -SlideDeckUrl:https://example.com/keynote
 ```
 
 Only `-Format` and `-Define` values participate in exclusion matching.
