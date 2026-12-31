@@ -146,6 +146,7 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
             BackgroundTransitionOut = slide.GetBackgroundTransitionOut(),
             BackgroundContent = backgroundContentItemId.HasValue ? this.GetContentItem(backgroundContentItemId.Value) : null,
             NeverFullScreen = slide.NeverFullScreen,
+            IsSectionHeading = slide.IsSectionHeading,
             ShowFooter = slide.ShowFooter
         };
 
@@ -253,6 +254,7 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
             && left.BackgroundTransitionOut == right.BackgroundTransitionOut
             && left.Notes == right.Notes
             && left.NeverFullScreen == right.NeverFullScreen
+            && left.IsSectionHeading == right.IsSectionHeading
             && AreEquivalent(left.BackgroundContent, right.BackgroundContent)
             && leftContentItems.Length == rightContentItems.Length
             && leftContentItems.Zip(rightContentItems).All(items =>

@@ -11,7 +11,7 @@ public class ContentItemsBuilder:Dictionary<int, ContentItemBuilder>
 
     public ContentItemsBuilder Add(ContentItemBuilder value)
     {
-        this.Add(this.Any() ? this.Max(b => b.Key) + 1 : 0, value);
+        this.Add(this.Count > 0 ? this.Max(b => b.Key) + 1 : 0, value);
         return this;
     }
 

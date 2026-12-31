@@ -35,6 +35,7 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
                 .BackgroundTransitionOut(Transition.Slide)
                 .Notes("Round trip notes")
                 .NeverFullScreen(true)
+                .IsSectionHeading(true)
                 .ShowFooter(false)
                 .ContentItems(new ContentItemsBuilder()
                     .Add(new ContentItemBuilder()
@@ -144,6 +145,7 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
             Assert.Equal(Transition.Slide, slide.BackgroundTransitionOut);
             Assert.Equal("Round trip notes", slide.Notes);
             Assert.True(slide.NeverFullScreen);
+            Assert.True(slide.IsSectionHeading);
             Assert.False(slide.ShowFooter);
 
             var contentItems = slide.ContentItems.Select(ci => ci.Value).ToDictionary(ci => ci.Id);
@@ -182,6 +184,7 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
             .Id(slideId)
             .Title("Repeated Slide")
             .Layout(Layout.FullPage)
+            .IsSectionHeading(true)
             .ContentItems(new ContentItemBuilder()
                 .Id(contentItemId)
                 .ContentType("text/markdown")
@@ -212,6 +215,7 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
             {
                 Assert.Equal(slideId, occurrence.Id);
                 Assert.Equal("Repeated Slide", occurrence.Title);
+                Assert.True(occurrence.IsSectionHeading);
                 Assert.Equal(contentItemId, Assert.Single(occurrence.ContentItems).Value.Id);
             });
 
@@ -235,6 +239,28 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
             if (Directory.Exists(repoPath))
                 Directory.Delete(repoPath, recursive: true);
         }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Category", "Unit")]
+    public void ThrowDuplicateEntityIdException_WhenSlidesWithTheSameIdDifferInSectionHeading(bool firstIsSectionHeading)
+    {
+        var slideId = Guid.NewGuid();
+        var repoPath = Path.Combine(Path.GetTempPath(), "LiquidVictor", Guid.NewGuid().ToString());
+        var slideDeck = new SlideDeckBuilder()
+            .Slides(new SlidesBuilder()
+                .Add(new SlideBuilder().Id(slideId).Title("Section").IsSectionHeading(firstIsSectionHeading))
+                .Add(new SlideBuilder().Id(slideId).Title("Section").IsSectionHeading(!firstIsSectionHeading)))
+            .Build();
+
+        var repo = new SlideDeckWriteRepository(repoPath);
+
+        var ex = Assert.Throws<DuplicateEntityIdException>(() => repo.SaveSlideDeck(slideDeck));
+        Assert.Equal("Slide", ex.EntityType);
+        Assert.Contains(slideId, ex.DuplicateIds);
+        Assert.False(Directory.Exists(repoPath));
     }
 
     [Fact]

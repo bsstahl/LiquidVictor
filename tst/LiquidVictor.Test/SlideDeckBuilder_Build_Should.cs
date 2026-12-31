@@ -183,6 +183,31 @@ public class SlideDeckBuilder_Build_Should
         Assert.Equal(slide.Id, writeRepo.LastSavedSlide!.Id);
     }
 
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SuccessfullyBuildSlideWithIsSectionHeading(bool isSectionHeading)
+    {
+        var slide = new SlideBuilder()
+            .Title("Section")
+            .Layout(Enumerations.Layout.FullPage)
+            .IsSectionHeading(isSectionHeading)
+            .Build();
+
+        Assert.Equal(isSectionHeading, slide.IsSectionHeading);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void SetAndClearSectionHeadingWithFluentBuilder()
+    {
+        var builder = new SlideBuilder().IsSectionHeading();
+
+        Assert.True(builder.Build().IsSectionHeading);
+        Assert.False(builder.IsSectionHeading(false).Build().IsSectionHeading);
+    }
+
     private sealed class FakeSlideDeckReadRepository : ISlideDeckReadRepository
     {
         private readonly Dictionary<Guid, Slide> _slides;

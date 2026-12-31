@@ -25,6 +25,7 @@ internal static class ArgumentExtensions
         var config = new Configuration()
         {
             BuildTitleSlide = defaults.GetValueOrDefault("BuildTitleSlide", true),
+            BuildIndexSlide = defaults.GetValueOrDefault("BuildIndexSlide", true),
             BuildResourcesSlide = defaults.GetValueOrDefault("BuildResourcesSlide", true),
             MakeSoloImagesFullScreen = defaults.GetValueOrDefault("MakeSoloImagesFullScreen", false),
             OutputEngineType = defaults.GetValueOrDefault("OutputEngineType", defaultOutputEngineType) ?? throw new ArgumentNullException("No argument or default found for OutputEngineType", new InvalidOperationException()),
@@ -41,6 +42,8 @@ internal static class ArgumentExtensions
             string arg = args[i].ToUpperInvariant();
             if (arg == "--NOTITLE")
                 config.BuildTitleSlide = false;
+            else if (arg == "--NOINDEX")
+                config.BuildIndexSlide = false;
             else if (arg == "--NORESOURCES")
                 config.BuildResourcesSlide = false;
             else if (arg == "--MAKESOLOIMAGESFULLSCREEN")

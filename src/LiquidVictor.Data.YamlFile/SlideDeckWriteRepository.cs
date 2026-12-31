@@ -74,6 +74,7 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
             BackgroundContent = slide.BackgroundContent?.Id.ToString() ?? string.Empty,
             Layout = slide.Layout.ToString(),
             NeverFullScreen = slide.NeverFullScreen,
+            IsSectionHeading = slide.IsSectionHeading,
             ShowFooter = slide.ShowFooter,
             Notes = slide.Notes,
             Title = slide.Title,

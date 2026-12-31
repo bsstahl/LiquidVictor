@@ -19,7 +19,7 @@ public class SlidesBuilder : Dictionary<int, SlideBuilder>
 
     public SlidesBuilder Add(SlideBuilder value)
     {
-        this.Add(this.Any() ? this.Max(b => b.Key) + 1 : 0, value);
+        this.Add(this.Count > 0 ? this.Max(b => b.Key) + 1 : 0, value);
         return this;
     }
 

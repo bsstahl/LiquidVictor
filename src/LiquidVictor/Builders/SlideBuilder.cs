@@ -34,6 +34,7 @@ public class SlideBuilder
             Id = _slide.Id.Equals(Guid.Empty) ? Guid.NewGuid() : _slide.Id,
             Layout = _slide.Layout,
             NeverFullScreen = _slide.NeverFullScreen,
+            IsSectionHeading = _slide.IsSectionHeading,
             ShowFooter = _slide.ShowFooter,
             Notes = _slide.Notes,
             Title = _slide.Title,
@@ -136,7 +137,7 @@ public class SlideBuilder
 
     public SlideBuilder ContentItems(ContentItem value)
     {
-        var key = _contentItemsBuilder.Any()
+        var key = _contentItemsBuilder.Count > 0
             ? _contentItemsBuilder.Max(b => b.Key) + 1
             : 0;
         return this.ContentItems(key, value);
@@ -149,7 +150,7 @@ public class SlideBuilder
 
     public SlideBuilder ContentItems(ContentItemBuilder value)
     {
-        var key = _contentItemsBuilder.Any()
+        var key = _contentItemsBuilder.Count > 0
             ? _contentItemsBuilder.Max(b => b.Key) + 1
             : 0;
         return this.ContentItems(key, value);
@@ -158,6 +159,12 @@ public class SlideBuilder
     public SlideBuilder NeverFullScreen(bool value)
     {
         _slide.NeverFullScreen = value;
+        return this;
+    }
+
+    public SlideBuilder IsSectionHeading(bool value = true)
+    {
+        _slide.IsSectionHeading = value;
         return this;
     }
 
