@@ -38,8 +38,16 @@ internal class SlideDeck
     internal Transition GetBackgroundTransition() => Enum.TryParse<Enumerations.Transition>(this.BackgroundTransition, out var result)
         ? result : _defaultBackgroundTransition;
 
-    internal Format GetFormat() => Enum.TryParse<Enumerations.Format>(this.Format, out var result)
-        && Enum.IsDefined(result) ? result : _defaultFormat;
+    internal Format GetFormat()
+    {
+        if (string.IsNullOrWhiteSpace(this.Format))
+            return _defaultFormat;
+        if (!this.Format.Contains(',')
+            && Enum.TryParse<Enumerations.Format>(this.Format, true, out var result)
+            && Enum.IsDefined(result))
+            return result;
+        throw new InvalidDataException($"Invalid presentation format '{this.Format}' in SlideDeck {this.Id}.");
+    }
 
     // If FooterDisplay is not specified (or not recognized), use the Default behavior
     internal FooterDisplay GetFooterDisplay() => Enum.TryParse<Enumerations.FooterDisplay>(this.FooterDisplay, true, out var result)
