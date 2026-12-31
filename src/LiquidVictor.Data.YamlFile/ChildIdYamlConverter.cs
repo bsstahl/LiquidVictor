@@ -14,7 +14,7 @@ public class ChildIdYamlConverter : IYamlTypeConverter
     }
 
 
-    public object ReadYaml(IParser parser, Type type)
+    public object ReadYaml(IParser parser, Type type, ObjectDeserializer rootDeserializer)
     {
         ArgumentNullException.ThrowIfNull(parser);
         ArgumentNullException.ThrowIfNull(parser.Current);
@@ -27,7 +27,7 @@ public class ChildIdYamlConverter : IYamlTypeConverter
     }
 
 
-    public void WriteYaml(IEmitter emitter, object? value, Type type)
+    public void WriteYaml(IEmitter emitter, object? value, Type type, ObjectSerializer serializer)
     {
         ArgumentNullException.ThrowIfNull(emitter);
 

@@ -76,6 +76,22 @@ public class Engine : IPresentationBuilder
             slideIndex++;
         }
 
+        if (builderOptions.BuildResourcesSlide && slideDeck.Resources.Count > 0)
+        {
+            var resourcesSlide = slideDeck.CreateResourcesSlide();
+            images.AddFromSlide(resourcesSlide);
+            slideSections.AppendLine(layoutStrategies[(int)Enumerations.Layout.ImageRight].Layout(resourcesSlide, slideIndex));
+            slideIndex++;
+        }
+
+        if (builderOptions.BuildIndexSlide && slideDeck.Slides.Any(s => s.Value.IsSectionHeading))
+        {
+            var indexSlide = slideDeck.CreateIndexSlide();
+            images.AddFromSlide(indexSlide, slideDeck.BackgroundContent);
+            slideSections.AppendLine(indexSlide.GetLayout(slideIndex, layoutStrategies));
+            slideIndex++;
+        }
+
         (int presentationWidth, int presentationHeight) = slideDeck.GetPresentationSize();
 
         var templateFilePath = Path.Combine(_templatePath, _templateFilename);
@@ -105,16 +121,16 @@ public class Engine : IPresentationBuilder
     private static ILayoutStrategy[] GetLayoutStrategies(MarkdownPipeline pipeline, BuilderOptions builderOptions, SlideDeck slideDeck)
     {
         var layoutStrategies = new ILayoutStrategy[Enum.GetValues<Enumerations.Layout>().Length];
-        layoutStrategies[(int)Enumerations.Layout.Title] = new Layout.Title.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
-        layoutStrategies[(int)Enumerations.Layout.FullPage] = new Layout.FullPage.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
-        layoutStrategies[(int)Enumerations.Layout.FullPageFragments] = new Layout.FullPageFragments.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
-        layoutStrategies[(int)Enumerations.Layout.ImageLeft] = new Layout.ImageLeft.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
-        layoutStrategies[(int)Enumerations.Layout.ImageRight] = new Layout.ImageRight.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
-        layoutStrategies[(int)Enumerations.Layout.ImageWithCaption] = new Layout.ImageWithCaption.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
-        layoutStrategies[(int)Enumerations.Layout.MultiColumn] = new Layout.MultiColumn.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
-        layoutStrategies[(int)Enumerations.Layout.MultiSlide] = new Layout.MultiSlide.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
-        layoutStrategies[(int)Enumerations.Layout.ImageLeftFragments] = new Layout.ImageLeftFragments.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
-        layoutStrategies[(int)Enumerations.Layout.ImageRightFragments] = new Layout.ImageRightFragments.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions);
+        layoutStrategies[(int)Enumerations.Layout.Title] = new Layout.Title.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
+        layoutStrategies[(int)Enumerations.Layout.FullPage] = new Layout.FullPage.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
+        layoutStrategies[(int)Enumerations.Layout.FullPageFragments] = new Layout.FullPageFragments.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
+        layoutStrategies[(int)Enumerations.Layout.ImageLeft] = new Layout.ImageLeft.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
+        layoutStrategies[(int)Enumerations.Layout.ImageRight] = new Layout.ImageRight.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
+        layoutStrategies[(int)Enumerations.Layout.ImageWithCaption] = new Layout.ImageWithCaption.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
+        layoutStrategies[(int)Enumerations.Layout.MultiColumn] = new Layout.MultiColumn.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
+        layoutStrategies[(int)Enumerations.Layout.MultiSlide] = new Layout.MultiSlide.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
+        layoutStrategies[(int)Enumerations.Layout.ImageLeftFragments] = new Layout.ImageLeftFragments.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
+        layoutStrategies[(int)Enumerations.Layout.ImageRightFragments] = new Layout.ImageRightFragments.Engine(pipeline, slideDeck.Transition, slideDeck.BackgroundTransition, slideDeck.BackgroundContent, builderOptions, slideDeck.FooterDisplay);
         return layoutStrategies;
     }
 }

@@ -35,6 +35,8 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
                 .BackgroundTransitionOut(Transition.Slide)
                 .Notes("Round trip notes")
                 .NeverFullScreen(true)
+                .IsSectionHeading(true)
+                .ShowFooter(false)
                 .ContentItems(new ContentItemsBuilder()
                     .Add(new ContentItemBuilder()
                         .Id(markdownId)
@@ -60,6 +62,7 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
                 .AspectRatio(AspectRatio.Standard)
                 .Transition(Transition.Fade)
                 .BackgroundTransition(Transition.Fancy)
+                .FooterDisplay(FooterDisplay.Never)
                 .BackgroundContent(new ContentItemBuilder()
                     .Id(deckBackgroundId)
                     .ContentType("image/png")
@@ -71,6 +74,17 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
                 .Slides(new SlidesBuilder()
                     .Add(expectedSlide))
                 .Build();
+            slideDeck.Resources.Add(new LiquidVictor.Entities.Resource
+            {
+                Name = "API Guide",
+                Type = "Documentation",
+                Url = "https://example.com/api"
+            });
+            slideDeck.Resources.Add(new LiquidVictor.Entities.Resource
+            {
+                Name = "Community",
+                Url = "https://example.com/community"
+            });
 
             var writeRepo = new SlideDeckWriteRepository(repoPath);
             writeRepo.SaveSlideDeck(slideDeck);
@@ -92,6 +106,27 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
             Assert.Equal(AspectRatio.Standard, result.AspectRatio);
             Assert.Equal(Transition.Fade, result.Transition);
             Assert.Equal(Transition.Fancy, result.BackgroundTransition);
+            Assert.Equal(FooterDisplay.Never, result.FooterDisplay);
+            Assert.Collection(result.Resources,
+                resource =>
+                {
+                    Assert.Equal("API Guide", resource.Name);
+                    Assert.Equal("Documentation", resource.Type);
+                    Assert.Equal("https://example.com/api", resource.Url);
+                },
+                resource =>
+                {
+                    Assert.Equal("Community", resource.Name);
+                    Assert.Equal("Other", resource.Type);
+                    Assert.Equal("https://example.com/community", resource.Url);
+                });
+
+            writeRepo.SaveSlideDeck(result);
+            var reloadedResult = readRepo.GetSlideDeck(slideDeckId);
+            Assert.Equal(
+                result.Resources.Select(resource => (resource.Name, resource.Type, resource.Url)),
+                reloadedResult.Resources.Select(resource => (resource.Name, resource.Type, resource.Url)));
+
             Assert.NotNull(result.BackgroundContent);
             Assert.Equal(deckBackgroundId, result.BackgroundContent!.Id);
             Assert.Equal("image/png", result.BackgroundContent.ContentType);
@@ -110,6 +145,8 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
             Assert.Equal(Transition.Slide, slide.BackgroundTransitionOut);
             Assert.Equal("Round trip notes", slide.Notes);
             Assert.True(slide.NeverFullScreen);
+            Assert.True(slide.IsSectionHeading);
+            Assert.False(slide.ShowFooter);
 
             var contentItems = slide.ContentItems.Select(ci => ci.Value).ToDictionary(ci => ci.Id);
             Assert.Equal(2, contentItems.Count);
@@ -135,8 +172,100 @@ public class SlideDeckWriteRepository_SaveSlideDeck_Should
     }
 
     [Fact]
+    [Trait("Category", "Integration")]
+    public void SaveAndRemoveAnOccurrence_WhenTheSameSlideIsUsedMoreThanOnce()
+    {
+        var deckId = Guid.NewGuid();
+        var slideId = Guid.NewGuid();
+        var contentItemId = Guid.NewGuid();
+        var repoPath = Path.Combine(Path.GetTempPath(), "LiquidVictor", Guid.NewGuid().ToString());
+
+        var slide = new SlideBuilder()
+            .Id(slideId)
+            .Title("Repeated Slide")
+            .Layout(Layout.FullPage)
+            .IsSectionHeading(true)
+            .ContentItems(new ContentItemBuilder()
+                .Id(contentItemId)
+                .ContentType("text/markdown")
+                .Title("Slide Content")
+                .Content("Content used by both slide occurrences"));
+        var repo = new SlideDeckWriteRepository(repoPath);
+
+        try
+        {
+            var slideDeck = new SlideDeckBuilder()
+                .Id(deckId)
+                .Title("Repeated Slide Test")
+                .Slides(new SlidesBuilder()
+                    .Add(slide)
+                    .Add(slide))
+                .Build();
+
+            repo.SaveSlideDeck(slideDeck);
+
+            Assert.Single(Directory.EnumerateFiles(Path.Combine(repoPath, "Slides"), "*.yaml"));
+            Assert.Single(Directory.EnumerateFiles(Path.Combine(repoPath, "ContentItems"), "*.yaml"));
+
+            var readRepo = new SlideDeckReadRepository(repoPath);
+            var loadedDeck = readRepo.GetSlideDeck(deckId);
+            var occurrences = loadedDeck.Slides.OrderBy(s => s.Key).Select(s => s.Value).ToArray();
+            Assert.Equal(2, occurrences.Length);
+            Assert.All(occurrences, occurrence =>
+            {
+                Assert.Equal(slideId, occurrence.Id);
+                Assert.Equal("Repeated Slide", occurrence.Title);
+                Assert.True(occurrence.IsSectionHeading);
+                Assert.Equal(contentItemId, Assert.Single(occurrence.ContentItems).Value.Id);
+            });
+
+            var updatedDeck = new SlideDeckBuilder()
+                .Id(deckId)
+                .Title("Repeated Slide Test")
+                .Slides(new[] { occurrences[0] })
+                .Build();
+
+            repo.SaveSlideDeck(updatedDeck);
+
+            var updatedOccurrences = readRepo.GetSlideDeck(deckId).Slides;
+            var remainingOccurrence = Assert.Single(updatedOccurrences).Value;
+            Assert.Equal(slideId, remainingOccurrence.Id);
+            Assert.Equal("Repeated Slide", remainingOccurrence.Title);
+            Assert.Equal(contentItemId, Assert.Single(remainingOccurrence.ContentItems).Value.Id);
+            Assert.Single(Directory.EnumerateFiles(Path.Combine(repoPath, "Slides"), "*.yaml"));
+        }
+        finally
+        {
+            if (Directory.Exists(repoPath))
+                Directory.Delete(repoPath, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
     [Trait("Category", "Unit")]
-    public void ThrowDuplicateEntityIdException_WhenTwoSlidesInTheDeckShareAnId()
+    public void ThrowDuplicateEntityIdException_WhenSlidesWithTheSameIdDifferInSectionHeading(bool firstIsSectionHeading)
+    {
+        var slideId = Guid.NewGuid();
+        var repoPath = Path.Combine(Path.GetTempPath(), "LiquidVictor", Guid.NewGuid().ToString());
+        var slideDeck = new SlideDeckBuilder()
+            .Slides(new SlidesBuilder()
+                .Add(new SlideBuilder().Id(slideId).Title("Section").IsSectionHeading(firstIsSectionHeading))
+                .Add(new SlideBuilder().Id(slideId).Title("Section").IsSectionHeading(!firstIsSectionHeading)))
+            .Build();
+
+        var repo = new SlideDeckWriteRepository(repoPath);
+
+        var ex = Assert.Throws<DuplicateEntityIdException>(() => repo.SaveSlideDeck(slideDeck));
+        Assert.Equal("Slide", ex.EntityType);
+        Assert.Contains(slideId, ex.DuplicateIds);
+        Assert.False(Directory.Exists(repoPath));
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void ThrowDuplicateEntityIdException_WhenDifferentSlidesShareAnId()
     {
         var slideId = Guid.NewGuid();
         var repoPath = Path.Combine(Path.GetTempPath(), "LiquidVictor", Guid.NewGuid().ToString());
