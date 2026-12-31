@@ -81,7 +81,8 @@ public static class SlideDeckExtensions
         var sb = new StringBuilder();
         foreach (var slide in slideDeck.Slides.OrderBy(s => s.Key).Where(s => s.Value.IsSectionHeading))
         {
-            var title = slide.Value.Title.NullIfEmpty() ?? slide.Value.Id.ToString();
+            var title = slide.Value.Title.NullIfEmpty();
+            title = title is null ? slide.Value.Id.ToString() : EscapeIndexTitle(title);
             sb.AppendLine(FormattableString.Invariant($"* [{title}](#{slide.Value.Id})"));
         }
 
@@ -89,13 +90,36 @@ public static class SlideDeckExtensions
             new KeyValuePair<int, ContentItem>(1,
             new ContentItem()
             {
-                Content = sb.ToString().AsByteArray(),
+                Content = Encoding.UTF8.GetBytes(sb.ToString()),
                 ContentType = "text/markdown",
                 Id = Guid.NewGuid(),
                 Title = "Index"
             }));
 
         return indexSlide;
+    }
+
+    private static string EscapeIndexTitle(string title)
+    {
+        const string punctuation = "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~";
+        var result = new StringBuilder(title.Length);
+        for (int i = 0; i < title.Length; i++)
+        {
+            var character = title[i];
+            if (character is '\r' or '\n')
+            {
+                if (character == '\r' && i + 1 < title.Length && title[i + 1] == '\n')
+                    i++;
+                result.Append(' ');
+            }
+            else
+            {
+                if (punctuation.Contains(character, StringComparison.Ordinal))
+                    result.Append('\\');
+                result.Append(character);
+            }
+        }
+        return result.ToString();
     }
 
     public static Slide CreateResourcesSlide(this SlideDeck slideDeck)

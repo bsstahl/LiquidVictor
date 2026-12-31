@@ -3,6 +3,8 @@ using LiquidVictor.Entities;
 using LiquidVictor.Enumerations;
 using LiquidVictor.Extensions;
 using LiquidVictor.Output.RevealJs.Extensions;
+using LiquidVictor.Output.RevealJs.Entities;
+using Markdig;
 
 namespace LiquidVictor.Output.RevealJs.Test;
 
@@ -128,5 +130,29 @@ public class SlideDeckExtensions_CreateIndexSlide_Should
         var indexB = content.IndexOf("Part B", StringComparison.Ordinal);
 
         Assert.True(indexA < indexB);
+    }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData("Part ] One", "Part ] One")]
+    [InlineData("Using *pointers*", "Using *pointers*")]
+    [InlineData("Résumé – 日本語", "Résumé – 日本語")]
+    [InlineData("First\r\nSecond\nThird\rFourth", "First Second Third Fourth")]
+    [InlineData("A <tag> &amp; `code` $x$", "A &lt;tag&gt; &amp;amp; `code` $x$")]
+    [InlineData("A \\[link](https://example.com)", "A \\[link](https://example.com)")]
+    public void RenderSectionTitlesAsLiteralLinkText(string title, string expectedHtml)
+    {
+        var sectionId = Guid.NewGuid();
+        var slideDeck = new SlideDeckBuilder()
+            .Slides(new SlidesBuilder()
+                .Add(new SlideBuilder().Id(sectionId).Title(title).IsSectionHeading()))
+            .Build();
+        var indexSlide = slideDeck.CreateIndexSlide();
+        var pipeline = new MarkdownPipelineBuilder().UseAdvancedExtensions().Build();
+        var layout = new Layout.FullPage.Engine(pipeline, Transition.None, Transition.None, null, new BuilderOptions());
+
+        var html = layout.Layout(indexSlide, 0);
+
+        Assert.Contains($"<a href=\"#{sectionId}\">{expectedHtml}</a>", html);
     }
 }

@@ -198,6 +198,16 @@ public class SlideDeckBuilder_Build_Should
         Assert.Equal(isSectionHeading, slide.IsSectionHeading);
     }
 
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void SetAndClearSectionHeadingWithFluentBuilder()
+    {
+        var builder = new SlideBuilder().IsSectionHeading();
+
+        Assert.True(builder.Build().IsSectionHeading);
+        Assert.False(builder.IsSectionHeading(false).Build().IsSectionHeading);
+    }
+
     private sealed class FakeSlideDeckReadRepository : ISlideDeckReadRepository
     {
         private readonly Dictionary<Guid, Slide> _slides;

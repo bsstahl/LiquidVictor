@@ -162,7 +162,7 @@ public class SlideBuilder
         return this;
     }
 
-    public SlideBuilder IsSectionHeading(bool value)
+    public SlideBuilder IsSectionHeading(bool value = true)
     {
         _slide.IsSectionHeading = value;
         return this;
