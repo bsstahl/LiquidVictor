@@ -16,6 +16,16 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
             throw new DuplicateEntityIdException("Slide", duplicates.SlideIds);
         if (duplicates.ContentItemIds.Any())
             throw new DuplicateEntityIdException("ContentItem", duplicates.ContentItemIds);
+        var conflictingBlock = slideDeck.IncludeEntries
+            .Where(include => include.IncludeType == Enumerations.IncludeType.Block)
+            .GroupBy(include => include.Id)
+            .FirstOrDefault(group => group
+                .Select(include => string.Join(",", include.Slides.Select(slide => slide.Id)))
+                .Distinct(StringComparer.Ordinal)
+                .Skip(1)
+                .Any());
+        if (conflictingBlock is not null)
+            throw new InvalidOperationException($"Include block '{conflictingBlock.Key}' has conflicting slide lists.");
 
         if (!System.IO.Directory.Exists(_sourceFolderPath))
             System.IO.Directory.CreateDirectory(_sourceFolderPath);
@@ -39,8 +49,13 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
             Format = slideDeck.Format.ToString(),
             FooterDisplay = slideDeck.FooterDisplay.ToString(),
             SlideDeckUrl = slideDeck.SlideDeckUrl?.ToString() ?? string.Empty,
-            Includes = slideDeck.Slides.OrderBy(s => s.Key)
-                .Select(s => new Include { Id = s.Value.Id.ToString(), IncludeType = Enumerations.IncludeType.Slide.ToString() })
+            Includes = slideDeck.IncludeEntries
+                .Select(include => new Include
+                {
+                    Id = include.Id.ToString(),
+                    IncludeType = include.IncludeType.ToString(),
+                    ExcludeIf = [.. include.ExcludeIf]
+                })
                 .ToArray(),
             Resources = slideDeck.Resources
                 .Select(resource => new Resource { Name = resource.Name, Type = resource.Type, Url = resource.Url })
@@ -56,9 +71,25 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
         if (slideDeck.BackgroundContent is not null)
             this.SaveContentItem(slideDeck.BackgroundContent);
 
+        foreach (var include in slideDeck.IncludeEntries.Where(include => include.IncludeType == Enumerations.IncludeType.Block).DistinctBy(include => include.Id))
+            this.SaveIncludeBlock(include);
+
         // Write each slide once, even when it appears more than once in the deck.
         foreach (var s in slideDeck.Slides.DistinctBy(s => s.Value.Id))
             this.SaveSlide(s.Value);
+    }
+
+    private void SaveIncludeBlock(Entities.DeckInclude include)
+    {
+        string includeBlocksPath = System.IO.Path.Combine(_sourceFolderPath, "IncludeBlocks");
+        Directory.CreateDirectory(includeBlocksPath);
+
+        var block = new IncludeBlock
+        {
+            SlideIds = include.Slides.Select(slide => slide.Id.ToString()).ToList()
+        };
+        string includeBlockPath = System.IO.Path.Combine(includeBlocksPath, $"{include.Id}.yaml");
+        File.WriteAllText(includeBlockPath, block.ToString());
     }
 
     public void SaveSlide(Entities.Slide slide)

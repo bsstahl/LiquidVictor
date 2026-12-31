@@ -45,19 +45,25 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
         var slideDeck = SlideDeck.Parse(slideDeckContent);
 
         var includes = new List<Entities.IncludeBlock>();
+        var deckIncludes = new List<Entities.DeckInclude>();
         foreach (var includeBlock in slideDeck.Includes)
         {
-            if (includeBlock.IncludeType.Equals(Enumerations.IncludeType.Slide.ToString(), StringComparison.OrdinalIgnoreCase))
+            if (!Enum.TryParse<Enumerations.IncludeType>(includeBlock.IncludeType, true, out var includeType)
+                || !Enum.IsDefined(includeType))
+                throw new InvalidDataException($"Invalid IncludeType '{includeBlock.IncludeType}' in SlideDeck {slideDeck.Id}.");
+
+            var includeId = Guid.Parse(includeBlock.Id);
+            if (includeType == Enumerations.IncludeType.Slide)
             {
-                // A single slide
-                var blockSlide = this.GetSlide(Guid.Parse(includeBlock.Id));
-                includes.Add(new Entities.IncludeBlock(blockSlide));
+                var slide = this.GetSlide(includeId);
+                includes.Add(new Entities.IncludeBlock(slide));
+                deckIncludes.Add(CreateDeckInclude(slideDeck.Id, includeId, includeType, [slide], includeBlock.ExcludeIf));
             }
             else
             {
-                // TODO: A multi-slide block
-                var blockSlides = this.GetIncludeBlock(Guid.Parse(includeBlock.Id)).Slides;
+                var blockSlides = this.GetIncludeBlock(includeId).Slides;
                 includes.Add(new Entities.IncludeBlock(blockSlides));
+                deckIncludes.Add(CreateDeckInclude(slideDeck.Id, includeId, includeType, blockSlides, includeBlock.ExcludeIf));
             }
         }
 
@@ -71,6 +77,7 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
             {
                 var slidePair = this.GetSlidePair(slideIndex, slideId.Id);
                 slides.Add(slidePair);
+                deckIncludes.Add(new Entities.DeckInclude(slideId.Id, Enumerations.IncludeType.Slide, [slidePair.Value]));
                 slideIndex++;
             }
 #pragma warning restore CS0612 // Type or member is obsolete
@@ -86,7 +93,9 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
             slideDeckBackgroundContentId = parsedBackgroundContentId;
         Uri slideDeckUri = string.IsNullOrWhiteSpace(slideDeck.SlideDeckUrl) ? new Uri("about:blank") : new Uri(slideDeck.SlideDeckUrl);
 
-        var result = new Entities.SlideDeck(slideDeckId, slideDeck.Title, slideDeck.SubTitle, slideDeck.Presenter, slideDeck.ThemeName, slideDeckUri, slideDeck.PrintLinkText, slideDeckTransition, aspectRatio, includes.OrderBy(i => 0));
+        var result = new Entities.SlideDeck(slideDeckId, slideDeck.Title, slideDeck.SubTitle, slideDeck.Presenter,
+            slideDeck.ThemeName, slideDeckUri, slideDeck.PrintLinkText, slideDeckTransition, aspectRatio,
+            slideDeck.GetFormat(), deckIncludes.OrderBy(i => 0));
         result.BackgroundTransition = slideDeckBackgroundTransition;
         result.BackgroundContent = slideDeckBackgroundContentId.HasValue ? this.GetContentItem(slideDeckBackgroundContentId.Value) : null;
         result.FooterDisplay = slideDeck.GetFooterDisplay();
@@ -95,6 +104,25 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
             result.Resources.Add(new Entities.Resource { Name = resource.Name, Type = resource.Type, Url = resource.Url });
 
         return result;
+    }
+
+    private static Entities.DeckInclude CreateDeckInclude(
+        string slideDeckId,
+        Guid includeId,
+        Enumerations.IncludeType includeType,
+        IEnumerable<Entities.Slide> slides,
+        IEnumerable<Entities.ExclusionCondition> excludeIf)
+    {
+        try
+        {
+            return new Entities.DeckInclude(includeId, includeType, slides, excludeIf);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidDataException(
+                $"Invalid ExcludeIf condition on include {includeId} in SlideDeck {slideDeckId}: {ex.Message}",
+                ex);
+        }
     }
 
     private KeyValuePair<int, Entities.ContentItem> GetContentItemPair(int contentItemIndex, Guid contentItemId)

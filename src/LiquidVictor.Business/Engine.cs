@@ -1,16 +1,31 @@
 ﻿using LiquidVictor.Extensions;
 using LiquidVictor.Interfaces;
+using LiquidVictor.Enumerations;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using System;
 using System.Linq;
 using System.Text;
 
 namespace LiquidVictor.Business;
 
-public class Engine(IServiceProvider services) : ICommandEngine
+public class Engine(IServiceProvider services, ILogger<Engine>? logger = null) : ICommandEngine
 {
+    private static readonly Action<ILogger, Guid, string, Format, Exception?> LogBuilding =
+        LoggerMessage.Define<Guid, string, Format>(
+            LogLevel.Information,
+            new EventId(0, nameof(BuildPresentation)),
+            "Building SlideDeck {SlideDeckId} \"{Title}\" as {EffectiveFormat}");
+
     readonly IServiceProvider _services = services;
+    readonly ILogger<Engine> _logger = logger ?? NullLogger<Engine>.Instance;
 
     public string BuildPresentation(Guid slideDeckId, string presentationPath)
+    {
+        return this.BuildPresentation(slideDeckId, presentationPath, null, []);
+    }
+
+    public string BuildPresentation(Guid slideDeckId, string presentationPath, Format? format, IEnumerable<string> flags)
     {
         // Load a slide deck from a source repository
         // and build it into a RevealJS presentation
@@ -19,7 +34,9 @@ public class Engine(IServiceProvider services) : ICommandEngine
 
         var skipOutput = string.IsNullOrWhiteSpace(presentationPath);
 
-        var slideDeck = readRepo.GetSlideDeck(slideDeckId);
+        var sourceDeck = readRepo.GetSlideDeck(slideDeckId);
+        var slideDeck = sourceDeck.SelectVariant(format, flags);
+        LogBuilding(_logger, slideDeck.Id, slideDeck.Title, slideDeck.Format, null);
         if (skipOutput)
         {
             presentationBuilder.CompilePresentation(slideDeck);

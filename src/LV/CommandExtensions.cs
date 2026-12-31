@@ -26,7 +26,7 @@ namespace LV
                     var buildOutputPath = (config.SkipOutput || string.IsNullOrEmpty(config.PresentationPath))
                         ? String.Empty
                         : config.PresentationPath;
-                    engine.BuildPresentation(config.SlideDeckId, buildOutputPath);
+                    engine.BuildPresentation(config.SlideDeckId, buildOutputPath, config.Format, config.Defines);
                     break;
 
                 case Command.TOC:

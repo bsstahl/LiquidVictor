@@ -49,6 +49,33 @@ In short: local product autonomy is preserved, but product autonomy does not per
 
 ## Features
 
+### Variant-Aware SlideDecks
+
+A single SlideDeck can define an ordered sequence of slide and block includes for multiple presentation variants. Add `ExcludeIf` to an include occurrence to omit that occurrence when any listed format or explicit build flag matches:
+
+```yaml
+Format: Session
+Includes:
+  - Id: 21d8ebda-d9cc-4c21-9ab3-42e5578ffbb8
+    IncludeType: Block
+  - Id: 833f8eae-471f-4f6d-9493-eb18dd6d4f5e
+    IncludeType: Slide
+    ExcludeIf:
+      - Format: Keynote
+      - Format: ShortSession
+      - Flag: OmitDetails
+```
+
+Conditions are ORed. Exclusions apply to each include occurrence, so repeated slide or block IDs can have different rules. Blocks remain unchanged when included.
+
+The build format overrides the deck's `Format`; if omitted, the deck format is used, defaulting to `Session` when it is not specified. Pass content-selection flags with repeatable `-Define` arguments:
+
+```sh
+dotnet run --project src/LV/LV.csproj -- Build -SlideDeckId:<deck-guid> -PresentationPath:<output-directory> -Format:Keynote -Define:OmitDetails
+```
+
+Only `-Format` and `-Define` values participate in exclusion matching.
+
 ### Remark.js Output
 
 Build a presentation using Remark.js by selecting `RemarkJs` as the output engine:

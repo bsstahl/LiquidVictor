@@ -38,8 +38,8 @@ internal class SlideDeck
     internal Transition GetBackgroundTransition() => Enum.TryParse<Enumerations.Transition>(this.BackgroundTransition, out var result)
         ? result : _defaultBackgroundTransition;
 
-    internal Format GetFormat() => Enum.TryParse<Enumerations.Format>(this.Format, out var result) 
-        ? result : _defaultFormat;
+    internal Format GetFormat() => Enum.TryParse<Enumerations.Format>(this.Format, out var result)
+        && Enum.IsDefined(result) ? result : _defaultFormat;
 
     // If FooterDisplay is not specified (or not recognized), use the Default behavior
     internal FooterDisplay GetFooterDisplay() => Enum.TryParse<Enumerations.FooterDisplay>(this.FooterDisplay, true, out var result)
@@ -50,7 +50,14 @@ internal class SlideDeck
         var deserializer = new DeserializerBuilder()
             .WithTypeConverter(new ChildIdYamlConverter())
             .Build();
-        return deserializer.Deserialize<SlideDeck>(yaml);
+        try
+        {
+            return deserializer.Deserialize<SlideDeck>(yaml);
+        }
+        catch (YamlDotNet.Core.YamlException ex)
+        {
+            throw new InvalidDataException("Unable to parse SlideDeck YAML. Check the IncludeType and ExcludeIf values.", ex);
+        }
     }
 
     public override string ToString()
