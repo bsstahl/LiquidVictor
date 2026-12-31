@@ -64,6 +64,6 @@ public sealed class DeckInclude
             id,
             this.IncludeType,
             slides,
-            this.ExcludeIf);
+            this.ExcludeIf.Select(condition => new ExclusionCondition(condition.Format, condition.Flag)));
     }
 }
