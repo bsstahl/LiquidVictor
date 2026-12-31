@@ -491,6 +491,7 @@ For a future output target, document its own asset format, selection semantics, 
 * [HTML shell](../Templates/RevealJS/index.html), [theme directory](../Templates/RevealJS/dist/theme), and [Sass sources](../Templates/RevealJS/css/theme/source): actual bundled resources.
 * [Slide background helper](../src/LiquidVictor.Output.RevealJs/Extensions/SlideExtensions.cs) and [deck size/title helpers](../src/LiquidVictor.Output.RevealJs/Extensions/SlideDeckExtensions.cs): background precedence and dimensions.
 * [MultiSlide layout](../src/LiquidVictor.Output.RevealJs.Layout.MultiSlide/Engine.cs) and [FullPage layout](../src/LiquidVictor.Output.RevealJs.Layout.FullPage/Engine.cs): alignment hooks and fullscreen image behavior.
+* [Fragment markup helper](../src/LiquidVictor.Output.RevealJs/Extensions/ContentItemExtensions.cs), used by the `FullPageFragments`, `ImageLeftFragments`, and `ImageRightFragments` layouts: which text items receive the reveal.js `fragment` class.
 * [Quick reference](./QUICK_REFERENCE.md) and [LaTeX support](./latex-support.md): related workflows.
 
 ### RevealJS references

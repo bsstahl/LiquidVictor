@@ -77,6 +77,34 @@ dotnet run --project src/LV/LV.csproj -- Build -SourceRepoType:YamlFile "-Source
 
 Omit `--noindex` to generate the index. You can also set `BuildIndexSlide` to `false` in LV's `defaults.json`, or set `BuilderOptions.BuildIndexSlide` to `false` when using the RevealJS generator directly.
 
+### Fragment Layouts
+
+For RevealJS presentations, fragment layouts reveal a slide's text Content Items one at a time. The first text item is visible when the slide loads; each advance (for example, pressing the right arrow or space bar) reveals the next item. Text items are shown in Content Item order.
+
+| Layout | Description |
+| --- | --- |
+| `FullPageFragments` | Text items in a full-width table, with no images. |
+| `ImageLeftFragments` | Images on the left and text items on the right, like `ImageLeft`. |
+| `ImageRightFragments` | Text items on the left and images on the right, like `ImageRight`. |
+
+In a YAML repository, set the slide's `Layout` in its `Slides/<slide-id>.yaml` file:
+
+```yaml
+Title: Why It Matters
+Layout: ImageRightFragments
+```
+
+In C#, pass the layout to the slide builder:
+
+```csharp
+var slide = new SlideBuilder()
+    .Title("Why It Matters")
+    .Layout(Layout.ImageRightFragments)
+    .Build();
+```
+
+The fragment is applied to the first block of each text item, so keep each item to a single paragraph or list. If an item contains several paragraphs, only its first paragraph is hidden until that item is revealed. Fragment layouts apply only to RevealJS output.
+
 ### Presentation Themes
 
 RevealJS presentations select a stylesheet through the deck's `ThemeName` and use a template bundle chosen by `TemplatePath`. See [docs/themes.md](docs/themes.md) for the end-to-end theme workflow, examples of creating a custom theme from CSS or Sass, and separate guidance on other output targets and their current limitations.
