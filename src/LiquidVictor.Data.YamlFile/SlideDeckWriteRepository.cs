@@ -52,7 +52,7 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
             Includes = slideDeck.IncludeEntries
                 .Select(include => new Include
                 {
-                    Id = include.Id.ToString(),
+                    Id = (include.IncludeType == Enumerations.IncludeType.Slide ? include.Slides[0].Id : include.Id).ToString(),
                     IncludeType = include.IncludeType.ToString(),
                     ExcludeIf = [.. include.ExcludeIf]
                 })
