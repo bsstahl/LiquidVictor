@@ -19,7 +19,6 @@ public class SlideDeckBuilder
     public SlideDeckBuilder(Entities.SlideDeck value)
     {
         _slideDeck = value;
-        value?.Slides.ToList().ForEach(s => _slidesBuilder.Add(s.Value));
         if (value?.BackgroundContent is not null)
             _backgroundContentItemBuilder = new ContentItemBuilder(value.BackgroundContent);
     }
@@ -30,7 +29,8 @@ public class SlideDeckBuilder
             ? Guid.NewGuid() 
             : _slideDeck.Id;
         _slideDeck.BackgroundContent = _backgroundContentItemBuilder?.Build();
-        _slidesBuilder.Build().ToList().ForEach(s => _slideDeck.Includes.Add(s.Value));
+        _slidesBuilder.Build().ToList().ForEach(s => _slideDeck.Includes.Add(
+            new Entities.DeckInclude(s.Value.Id, IncludeType.Slide, [s.Value])));
         return _slideDeck;
     }
 

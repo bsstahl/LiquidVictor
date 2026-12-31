@@ -2,6 +2,12 @@
 
 sealed internal class Configuration
 {
+    public LiquidVictor.Enumerations.Format? Format { get; set; }
+
+    public List<string> Defines { get; } = [];
+
+    public Uri? SlideDeckUrl { get; set; }
+
     public bool BuildTitleSlide { get; set; } = true;
 
     public bool BuildIndexSlide { get; set; } = true;

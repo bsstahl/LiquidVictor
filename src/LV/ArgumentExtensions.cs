@@ -52,6 +52,30 @@ internal static class ArgumentExtensions
                 config.SkipOutput = true;
             else if (arg.StartsWith("-SLIDEDECKID:", StringComparison.Ordinal))
                 config.SlideDeckId = Guid.Parse(args[i][13..]);
+            else if (arg.StartsWith("-FORMAT:", StringComparison.Ordinal))
+            {
+                var formatText = args[i][8..];
+                if (!Enum.TryParse<LiquidVictor.Enumerations.Format>(formatText, true, out var format)
+                    || !Enum.IsDefined(format))
+                    throw new ArgumentException(
+                        $"Invalid presentation format '{formatText}'. Valid values: {string.Join(", ", Enum.GetNames<LiquidVictor.Enumerations.Format>())}.",
+                        nameof(args));
+                config.Format = format;
+            }
+            else if (arg.StartsWith("-DEFINE:", StringComparison.Ordinal))
+            {
+                var flag = args[i][8..];
+                if (string.IsNullOrWhiteSpace(flag))
+                    throw new ArgumentException("A content-selection flag must not be empty.", nameof(args));
+                config.Defines.Add(flag);
+            }
+            else if (arg.StartsWith("-SLIDEDECKURL:", StringComparison.Ordinal))
+            {
+                var slideDeckUrl = args[i][14..];
+                if (!Uri.TryCreate(slideDeckUrl, UriKind.Absolute, out var parsedSlideDeckUrl))
+                    throw new ArgumentException($"Invalid SlideDeckUrl '{slideDeckUrl}'. An absolute URI is required.", nameof(args));
+                config.SlideDeckUrl = parsedSlideDeckUrl;
+            }
             else if (arg.StartsWith("-SLIDEID:", StringComparison.Ordinal))
                 config.SlideId = Guid.Parse(args[i][9..]);
             else if (arg.StartsWith("-CONTENTITEMID:", StringComparison.Ordinal))

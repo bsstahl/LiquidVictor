@@ -21,4 +21,11 @@ internal class IncludeBlock
         return result;
     }
 
+    public override string ToString()
+    {
+        var serializer = new SerializerBuilder()
+            .WithNamingConvention(PascalCaseNamingConvention.Instance)
+            .Build();
+        return serializer.Serialize(this);
+    }
 }

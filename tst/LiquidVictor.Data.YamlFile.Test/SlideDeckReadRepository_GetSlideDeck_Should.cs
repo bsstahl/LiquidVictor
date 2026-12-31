@@ -25,6 +25,7 @@ public class SlideDeckReadRepository_GetSlideDeck_Should
         Assert.Equal(Transition.Slide, result.Transition);
         Assert.Equal(Transition.Fade, result.BackgroundTransition);
         Assert.Equal(FooterDisplay.Default, result.FooterDisplay);
+        Assert.Equal(Format.Session, result.Format);
         Assert.Collection(result.Resources,
             resource =>
             {

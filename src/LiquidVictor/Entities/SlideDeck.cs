@@ -60,8 +60,24 @@ namespace LiquidVictor.Entities
         public Format Format { get; set; } = format;
         public FooterDisplay FooterDisplay { get; set; } = FooterDisplay.Default;
 
-        internal IncludeBlockCollection Includes { get; } = new IncludeBlockCollection(includes);
+        internal List<DeckInclude> Includes { get; } = includes
+            .SelectMany(include => include.Slides)
+            .Select(slide => new DeckInclude(slide.Id, IncludeType.Slide, [slide]))
+            .ToList();
+        public IReadOnlyList<DeckInclude> IncludeEntries => this.Includes;
         public ICollection<Resource> Resources { get; } = [];
+
+        public SlideDeck(Guid id, string title, string subTitle, string presenter,
+             string themeName, Uri? slideDeckUrl, string printLinkText,
+             Transition transition, AspectRatio aspectRatio, Format format,
+             IOrderedEnumerable<DeckInclude> includes)
+            : this(id, title, subTitle, presenter, themeName, slideDeckUrl, printLinkText,
+                  transition, aspectRatio, format, Array.Empty<IncludeBlock>().OrderBy(i => 0))
+        {
+            ArgumentNullException.ThrowIfNull(includes);
+            this.Includes.Clear();
+            this.Includes.AddRange(includes);
+        }
 
         public ICollection<KeyValuePair<int, Slide>> Slides 
         { 
@@ -69,8 +85,8 @@ namespace LiquidVictor.Entities
             {
                 var i = 0;
                 var result = new List<KeyValuePair<int, Slide>>();
-                foreach (var includeBlock in this.Includes)
-                    foreach (var slide in includeBlock.Slides)
+                foreach (var include in this.Includes)
+                    foreach (var slide in include.Slides)
                     {
                         result.Add(new KeyValuePair<int, Slide>(i, slide));
                         i++;
@@ -84,12 +100,15 @@ namespace LiquidVictor.Entities
             var id = createNewId ? Guid.NewGuid() : this.Id;
             var title = string.IsNullOrEmpty(newTitle) ? this.Title : newTitle;
 
-            // Clone includes and produce an IOrderedEnumerable<IncludeBlock> preserving original order
+            // Clone includes and produce an IOrderedEnumerable<DeckInclude> preserving original order
+            var slideClones = new Dictionary<Guid, Slide>();
+            var blockIdClones = new Dictionary<Guid, Guid>();
             var includesClone = this.Includes
-                .Select(i => i.Clone(createNewChildIds))
+                .Select(i => i.Clone(createNewChildIds, slideClones, blockIdClones))
                 .OrderBy(i => 0); // stable OrderBy with constant key preserves original order
 
-            var clone = new SlideDeck(id, title, this.SubTitle, this.Presenter, this.ThemeName, this.PrintLinkText, this.Transition, this.AspectRatio, includesClone)
+            var clone = new SlideDeck(id, title, this.SubTitle, this.Presenter, this.ThemeName, this.SlideDeckUrl,
+                this.PrintLinkText, this.Transition, this.AspectRatio, this.Format, includesClone)
             {
                 BackgroundTransition = this.BackgroundTransition,
                 BackgroundContent = this.BackgroundContent?.Clone(createNewChildIds),
@@ -100,6 +119,31 @@ namespace LiquidVictor.Entities
                 clone.Resources.Add(new Resource { Name = resource.Name, Type = resource.Type, Url = resource.Url });
 
             return clone;
+        }
+
+        public SlideDeck SelectVariant(Format? format = null, IEnumerable<string>? flags = null, Uri? slideDeckUrl = null)
+        {
+            var effectiveFormat = format ?? this.Format;
+            if (!Enum.IsDefined(effectiveFormat))
+                throw new ArgumentOutOfRangeException(nameof(format), effectiveFormat, "Invalid presentation format.");
+
+            var activeFlags = new HashSet<string>(flags ?? [], StringComparer.OrdinalIgnoreCase);
+            var includes = this.Includes
+                .Where(include => !include.ExcludeIf.Any(condition => condition.Matches(effectiveFormat, activeFlags)))
+                .OrderBy(_ => 0);
+
+            var result = new SlideDeck(this.Id, this.Title, this.SubTitle, this.Presenter, this.ThemeName,
+                slideDeckUrl ?? this.SlideDeckUrl, this.PrintLinkText, this.Transition, this.AspectRatio, effectiveFormat, includes)
+            {
+                BackgroundTransition = this.BackgroundTransition,
+                BackgroundContent = this.BackgroundContent,
+                FooterDisplay = this.FooterDisplay
+            };
+
+            foreach (var resource in this.Resources)
+                result.Resources.Add(new Resource { Name = resource.Name, Type = resource.Type, Url = resource.Url });
+
+            return result;
         }
     }
 }
