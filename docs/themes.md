@@ -459,7 +459,7 @@ The [PowerPoint generator](../src/LiquidVictor.Output.Powerpoint.Generator/Engin
 * It hardcodes a 4:3 slide size instead of using the deck's aspect ratio.
 * The larger theme/master construction example in that file is commented out and is not executable theme support.
 * `CompilePresentation` throws `NotImplementedException`.
-* The current CLI only registers `Reveal` / `RevealJS` as presentation builders. Merely having a PowerPoint project in the repository does not make `-OutputEngineType:Powerpoint` a supported command.
+* The current CLI registers `Reveal`, `RevealJS`, and `Jupyter` as presentation builders. `Powerpoint` is not currently registered, so `-OutputEngineType:Powerpoint` is not a supported command.
 
 Consequently, there is **no supported end-to-end LiquidVictor recipe for adding or selecting a PowerPoint output theme today**. Do not add a CSS file, change `ThemeName`, or point `-TemplatePath` at a `.potx` expecting Office styling.
 
@@ -474,6 +474,7 @@ PowerPoint **import** is a different feature: importing content through `LVImpor
 ## Other outputs
 
 * **Hardcoded output:** [the hardcoded builder](../src/LiquidVictor.Output.Hardcoded/Engine.cs) retains the supplied domain deck during compilation. File generation is not implemented, and there is no theme rendering or selection workflow.
+* **Jupyter output:** [the Jupyter generator](../src/LiquidVictor.Output.Jupyter.Generator/Engine.cs) writes notebook (`.ipynb`) output with `metadata.livereveal` theme/transition values from the deck. It does not consume RevealJS template bundles or CSS files.
 * **Table of contents:** the TOC strategy produces Markdown content, not a themed presentation shell. If that content is rendered as part of a RevealJS slide deck, the presentation stylesheet applies there. The current CLI's TOC file-writing branch is not implemented.
 * **YAML/exported data:** persisting `ThemeName` preserves a selection string, not a portable rendering theme or its assets. Rendering still requires the corresponding output implementation and template bundle.
 

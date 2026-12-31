@@ -153,6 +153,7 @@ dotnet restore src\LiquidVictor.sln
 
 ### Output Projects
 - `LiquidVictor.Output.RevealJs.*` - RevealJS presentation output
+- `LiquidVictor.Output.Jupyter.*` - Jupyter notebook (`.ipynb`) presentation output
 - `LiquidVictor.Output.Powerpoint.*` - PowerPoint output
 
 ## See Also

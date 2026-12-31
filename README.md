@@ -21,6 +21,7 @@ and maintaining these presentations much easer.
 
 * Some key features of the system may be:
   * Generate presentations in multiple formats and with different themes and aspect ratios
+  * Export presentations to Jupyter Notebook (`.ipynb`) format with RISE slideshow metadata
   * Allow the regeneration of all presentations containing a slide or image when that asset changes
   * Support the labeling of states so that a presentation can be regenerated as it was at a particular point in time
   * Render LaTeX mathematical expressions in slide content using MathJax
@@ -108,6 +109,21 @@ The fragment is applied to the first block of each text item, so keep each item 
 ### Presentation Themes
 
 RevealJS presentations select a stylesheet through the deck's `ThemeName` and use a template bundle chosen by `TemplatePath`. See [docs/themes.md](docs/themes.md) for the end-to-end theme workflow, examples of creating a custom theme from CSS or Sass, and separate guidance on other output targets and their current limitations.
+
+### Jupyter Notebook Output
+
+Use the LV CLI with `-OutputEngineType:Jupyter` to export a slide deck as a Jupyter notebook (`.ipynb`) with slideshow metadata for RISE-style presentation workflows.
+
+```sh
+dotnet run --project src/LV/LV.csproj -- Build -SourceRepoType:YamlFile "-SourceRepoPath:<repository-path>" "-SlideDeckId:<deck-guid>" "-PresentationPath:<output-directory-or-notebook-file>" -OutputEngineType:Jupyter
+```
+
+For Jupyter output:
+
+* If `-PresentationPath` is a directory, LiquidVictor writes `presentation.ipynb` in that directory.
+* If `-PresentationPath` ends with `.ipynb`, that exact file path is used.
+* Deck `ThemeName` and `Transition` are written into notebook `metadata.livereveal`.
+* `--notitle` disables the optional generated title slide.
 
 ### LaTeX Math Support
 
