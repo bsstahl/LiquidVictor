@@ -48,6 +48,35 @@ In short: local product autonomy is preserved, but product autonomy does not per
 
 ## Features
 
+### Automatic Index Slide
+
+For RevealJS presentations, mark slides that introduce sections to add an index of those sections automatically. When at least one slide is marked, the generated presentation ends with a full-page **Index** slide, after the resources slide if one is generated. Its links use the marked slide titles in presentation order; an empty title falls back to the slide ID. Slides are not marked by default, so decks without section headings do not get an index.
+
+In a YAML repository, set `IsSectionHeading: true` in the section slide's `Slides/<slide-id>.yaml` file, alongside its other fields:
+
+```yaml
+Title: Architecture Overview
+Layout: FullPage
+IsSectionHeading: true
+```
+
+In C#, use the slide builder:
+
+```csharp
+var slide = new SlideBuilder()
+    .Title("Architecture Overview")
+    .IsSectionHeading(true)
+    .Build();
+```
+
+Index generation is enabled by default. To omit it for a particular build, pass `--noindex` to the LV CLI. Supply your own repository path, deck ID, template path, and output directory:
+
+```sh
+dotnet run --project src/LV/LV.csproj -- Build -SourceRepoType:YamlFile "-SourceRepoPath:<repository-path>" "-SlideDeckId:<deck-guid>" "-TemplatePath:<revealjs-template-path>" "-PresentationPath:<output-directory>" --noindex
+```
+
+Omit `--noindex` to generate the index. You can also set `BuildIndexSlide` to `false` in LV's `defaults.json`, or set `BuilderOptions.BuildIndexSlide` to `false` when using the RevealJS generator directly.
+
 ### Presentation Themes
 
 RevealJS presentations select a stylesheet through the deck's `ThemeName` and use a template bundle chosen by `TemplatePath`. See [docs/themes.md](docs/themes.md) for the end-to-end theme workflow, examples of creating a custom theme from CSS or Sass, and separate guidance on other output targets and their current limitations.

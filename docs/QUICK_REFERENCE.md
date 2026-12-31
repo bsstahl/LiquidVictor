@@ -76,6 +76,12 @@ dotnet nuget push .\packages\*.nupkg --source LocalFeed
 
 ## Common Tasks
 
+### RevealJS Section Index
+
+Mark section slides with `IsSectionHeading: true` in their YAML files, or use `.IsSectionHeading(true)` with `SlideBuilder`. RevealJS appends an **Index** slide when at least one slide is marked. Index generation is enabled by default; add `--noindex` to an LV `Build` command to omit it, or set `BuildIndexSlide` to `false` in `defaults.json` or RevealJS `BuilderOptions`.
+
+See [Automatic Index Slide](../README.md#automatic-index-slide) for a YAML example and CLI invocation.
+
 ### Full Release Process
 ```powershell
 # 1. Update version
