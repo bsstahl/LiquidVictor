@@ -49,6 +49,16 @@ In short: local product autonomy is preserved, but product autonomy does not per
 
 ## Features
 
+### Remark.js Output
+
+Build a presentation using Remark.js by selecting `RemarkJs` as the output engine:
+
+```text
+LV Build -OutputEngineType:RemarkJs -PresentationPath:<output-directory>
+```
+
+The generated `index.html` uses Remark.js and includes the deck's Markdown slides, speaker notes, and image assets.
+
 ### Automatic Index Slide
 
 For RevealJS presentations, mark slides that introduce sections to add an index of those sections automatically. When at least one slide is marked, the generated presentation ends with a full-page **Index** slide, after the resources slide if one is generated. Its links use the marked slide titles in presentation order; an empty title falls back to the slide ID. Slides are not marked by default, so decks without section headings do not get an index.
@@ -238,4 +248,3 @@ dotnet nuget push .\packages\LiquidVictor.1.9.1.nupkg --source https://api.nuget
 ```
 
 Replace `YOUR_API_KEY` with your actual NuGet API key.
-
