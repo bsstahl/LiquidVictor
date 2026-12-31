@@ -44,7 +44,6 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
         var slideDeckContent = System.IO.File.ReadAllText(existingFileName);
         var slideDeck = SlideDeck.Parse(slideDeckContent);
 
-        var includes = new List<Entities.IncludeBlock>();
         var deckIncludes = new List<Entities.DeckInclude>();
         foreach (var includeBlock in slideDeck.Includes)
         {
@@ -56,32 +55,25 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
             if (includeType == Enumerations.IncludeType.Slide)
             {
                 var slide = this.GetSlide(includeId);
-                includes.Add(new Entities.IncludeBlock(slide));
                 deckIncludes.Add(CreateDeckInclude(slideDeck.Id, includeId, includeType, [slide], includeBlock.ExcludeIf));
             }
             else
             {
                 var blockSlides = this.GetIncludeBlock(includeId).Slides;
-                includes.Add(new Entities.IncludeBlock(blockSlides));
                 deckIncludes.Add(CreateDeckInclude(slideDeck.Id, includeId, includeType, blockSlides, includeBlock.ExcludeIf));
             }
         }
 
         // TODO: Remove this once all Slide Decks have been converted to includes
-        if (includes.Count == 0)
+        if (deckIncludes.Count == 0)
         {
-            var slides = new List<KeyValuePair<int, Entities.Slide>>();
-            int slideIndex = 0;
 #pragma warning disable CS0612 // Type or member is obsolete
             foreach (var slideId in slideDeck.SlideIds)
             {
-                var slidePair = this.GetSlidePair(slideIndex, slideId.Id);
-                slides.Add(slidePair);
-                deckIncludes.Add(new Entities.DeckInclude(slideId.Id, Enumerations.IncludeType.Slide, [slidePair.Value]));
-                slideIndex++;
+                var slide = this.GetSlide(slideId.Id);
+                deckIncludes.Add(new Entities.DeckInclude(slideId.Id, Enumerations.IncludeType.Slide, [slide]));
             }
 #pragma warning restore CS0612 // Type or member is obsolete
-            includes = slides.Select(s => new Entities.IncludeBlock(s.Value)).ToList();
         }
 
         var aspectRatio = Enum.Parse<Enumerations.AspectRatio>(slideDeck.AspectRatio);
@@ -128,11 +120,6 @@ public class SlideDeckReadRepository : Interfaces.ISlideDeckReadRepository
     private KeyValuePair<int, Entities.ContentItem> GetContentItemPair(int contentItemIndex, Guid contentItemId)
     {
         return new KeyValuePair<int, Entities.ContentItem>(contentItemIndex, this.GetContentItem(contentItemId));
-    }
-
-    private KeyValuePair<int, Entities.Slide> GetSlidePair(int slideIndex, Guid slideId)
-    {
-        return new KeyValuePair<int, Entities.Slide>(slideIndex, this.GetSlide(slideId));
     }
 
     public Entities.Slide GetSlide(Guid id)
