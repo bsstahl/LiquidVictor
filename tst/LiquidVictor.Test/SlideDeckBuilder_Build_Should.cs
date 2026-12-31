@@ -8,6 +8,31 @@ public class SlideDeckBuilder_Build_Should
 {
     [Fact]
     [Trait("Category", "Unit")]
+    public void PreserveResourcesWhenCloningSlideDeck()
+    {
+        var slideDeck = new SlideDeck();
+        slideDeck.Resources.Add(new Resource { Name = "Guide", Type = "Documentation", Url = "https://example.com/guide" });
+        slideDeck.Resources.Add(new Resource { Name = "Community", Url = "https://example.com/community" });
+
+        var clone = slideDeck.Clone(createNewId: false);
+
+        Assert.Collection(clone.Resources,
+            resource =>
+            {
+                Assert.Equal("Guide", resource.Name);
+                Assert.Equal("Documentation", resource.Type);
+                Assert.Equal("https://example.com/guide", resource.Url);
+            },
+            resource =>
+            {
+                Assert.Equal("Community", resource.Name);
+                Assert.Equal("Other", resource.Type);
+                Assert.Equal("https://example.com/community", resource.Url);
+            });
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
     public void ReturnAValidSlideDeck()
     {
         string titleContent = $"# {string.Empty.GetRandom()}";
@@ -33,6 +58,14 @@ public class SlideDeckBuilder_Build_Should
             .Content($"# {string.Empty.GetRandom()}")
             .Build();
 
+        var backgroundContentItem = new ContentItemBuilder()
+            .Id(Guid.NewGuid())
+            .Title("Deck Background")
+            .FileName("background.png")
+            .ContentType("image/png")
+            .Content([1, 2, 3])
+            .Build();
+
         var slideDeck = new SlideDeckBuilder()
             .Id(Guid.NewGuid())
             .Title(string.Empty.GetRandom())
@@ -41,6 +74,7 @@ public class SlideDeckBuilder_Build_Should
             .ThemeName("moon")
             .AspectRatio("Widescreen")
             .Transition("Slide")
+            .BackgroundContent(backgroundContentItem)
             .SlideDeckUrl($"https://example.com/{string.Empty.GetRandom()}")
             .Slides(new SlidesBuilder()
                 .Add(new SlideBuilder(slide))
@@ -59,6 +93,8 @@ public class SlideDeckBuilder_Build_Should
             .Build();
 
         Assert.NotNull(slideDeck);
+        Assert.NotNull(slideDeck.BackgroundContent);
+        Assert.Equal(backgroundContentItem.Id, slideDeck.BackgroundContent!.Id);
     }
 
     [Fact]
@@ -145,6 +181,31 @@ public class SlideDeckBuilder_Build_Should
 
         Assert.NotNull(writeRepo.LastSavedSlide);
         Assert.Equal(slide.Id, writeRepo.LastSavedSlide!.Id);
+    }
+
+    [Theory]
+    [Trait("Category", "Unit")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void SuccessfullyBuildSlideWithIsSectionHeading(bool isSectionHeading)
+    {
+        var slide = new SlideBuilder()
+            .Title("Section")
+            .Layout(Enumerations.Layout.FullPage)
+            .IsSectionHeading(isSectionHeading)
+            .Build();
+
+        Assert.Equal(isSectionHeading, slide.IsSectionHeading);
+    }
+
+    [Fact]
+    [Trait("Category", "Unit")]
+    public void SetAndClearSectionHeadingWithFluentBuilder()
+    {
+        var builder = new SlideBuilder().IsSectionHeading();
+
+        Assert.True(builder.Build().IsSectionHeading);
+        Assert.False(builder.IsSectionHeading(false).Build().IsSectionHeading);
     }
 
     private sealed class FakeSlideDeckReadRepository : ISlideDeckReadRepository

@@ -13,6 +13,7 @@ namespace LiquidVictor.Entities
         const string _defaultThemeName = "Black";
         const AspectRatio _defaultAspectRatio = AspectRatio.Widescreen;
         const Transition _defaultTransition = Transition.Slide;
+        const Transition _defaultBackgroundTransition = Transition.Fade;
 
         public SlideDeck()
             : this(Guid.NewGuid(), string.Empty, string.Empty, string.Empty, string.Empty, Array.Empty<IncludeBlock>().OrderBy(i => 0))
@@ -53,10 +54,14 @@ namespace LiquidVictor.Entities
         
         public string PrintLinkText { get; set; } = printLinkText;
         public Transition Transition { get; set; } = transition;
+        public Transition BackgroundTransition { get; set; } = _defaultBackgroundTransition;
+        public ContentItem? BackgroundContent { get; set; }
         public AspectRatio AspectRatio { get; set; } = aspectRatio;
         public Format Format { get; set; } = format;
+        public FooterDisplay FooterDisplay { get; set; } = FooterDisplay.Default;
 
         internal IncludeBlockCollection Includes { get; } = new IncludeBlockCollection(includes);
+        public ICollection<Resource> Resources { get; } = [];
 
         public ICollection<KeyValuePair<int, Slide>> Slides 
         { 
@@ -84,7 +89,17 @@ namespace LiquidVictor.Entities
                 .Select(i => i.Clone(createNewChildIds))
                 .OrderBy(i => 0); // stable OrderBy with constant key preserves original order
 
-            return new SlideDeck(id, title, this.SubTitle, this.Presenter, this.ThemeName, this.PrintLinkText, this.Transition, this.AspectRatio, includesClone);
+            var clone = new SlideDeck(id, title, this.SubTitle, this.Presenter, this.ThemeName, this.PrintLinkText, this.Transition, this.AspectRatio, includesClone)
+            {
+                BackgroundTransition = this.BackgroundTransition,
+                BackgroundContent = this.BackgroundContent?.Clone(createNewChildIds),
+                FooterDisplay = this.FooterDisplay
+            };
+
+            foreach (var resource in this.Resources)
+                clone.Resources.Add(new Resource { Name = resource.Name, Type = resource.Type, Url = resource.Url });
+
+            return clone;
         }
     }
 }

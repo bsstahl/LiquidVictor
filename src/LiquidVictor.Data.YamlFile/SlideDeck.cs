@@ -6,7 +6,9 @@ namespace LiquidVictor.Data.YamlFile;
 internal class SlideDeck
 {
     const Transition _defaultTransition = Enumerations.Transition.Slide;
+    const Transition _defaultBackgroundTransition = Enumerations.Transition.Fade;
     const Format _defaultFormat = Enumerations.Format.Session;
+    const FooterDisplay _defaultFooterDisplay = Enumerations.FooterDisplay.Default;
 
     public string Id { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
@@ -16,19 +18,32 @@ internal class SlideDeck
     public string AspectRatio { get; set; } = string.Empty;
     public string PrintLinkText { get; set; } = string.Empty;
     public string Transition { get; set; } = string.Empty;
+    public string BackgroundTransition { get; set; } = string.Empty;
+    public string BackgroundContent { get; set; } = string.Empty;
     public string SlideDeckUrl { get; set; } = string.Empty;
     public string Format { get; set; } = string.Empty;
+    public string FooterDisplay { get; set; } = string.Empty;
 
     [Obsolete]
     public ChildId[] SlideIds { get; set; } = [];
     public Include[] Includes { get; set; } = [];
+    public Resource[] Resources { get; set; } = [];
 
 
     internal Transition GetTransition() => Enum.TryParse<Enumerations.Transition>(this.Transition, out var result) 
         ? result  : _defaultTransition;
 
+    // Backward compatibility: older slide decks don't specify BackgroundTransition,
+    // so we keep the historical template default (Fade).
+    internal Transition GetBackgroundTransition() => Enum.TryParse<Enumerations.Transition>(this.BackgroundTransition, out var result)
+        ? result : _defaultBackgroundTransition;
+
     internal Format GetFormat() => Enum.TryParse<Enumerations.Format>(this.Format, out var result) 
         ? result : _defaultFormat;
+
+    // If FooterDisplay is not specified (or not recognized), use the Default behavior
+    internal FooterDisplay GetFooterDisplay() => Enum.TryParse<Enumerations.FooterDisplay>(this.FooterDisplay, true, out var result)
+        && Enum.IsDefined(result) ? result : _defaultFooterDisplay;
 
     public static SlideDeck Parse(string yaml)
     {

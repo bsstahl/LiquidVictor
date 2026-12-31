@@ -17,6 +17,8 @@ internal static class ServiceCollectionExtensions
                         var builderOptions = new LiquidVictor.Output.RevealJs.Entities.BuilderOptions()
                         {
                             BuildTitleSlide = config.BuildTitleSlide,
+                            BuildIndexSlide = config.BuildIndexSlide,
+                            BuildResourcesSlide = config.BuildResourcesSlide,
                             MakeSoloImagesFullScreen = config.MakeSoloImagesFullScreen
                         };
                         return new LiquidVictor.Output.RevealJs.Generator.Engine(config.TemplatePath, builderOptions);
@@ -34,7 +36,7 @@ internal static class ServiceCollectionExtensions
                     });
                 break;
             default:
-                throw new NotSupportedException($"Invalid Presentation Builder '{config.OutputEngineType};");
+                throw new NotSupportedException($"Invalid Presentation Builder '{config.OutputEngineType}'");
         }
 
         return services;
@@ -52,7 +54,7 @@ internal static class ServiceCollectionExtensions
                 services.AddTransient<ISlideDeckReadRepository>(c => new LiquidVictor.Data.YamlFile.SlideDeckReadRepository(config.SourceRepoPath));
                 break;
             default:
-                throw new NotSupportedException($"Invalid Source Repository Type '{config.SourceRepoType};");
+                throw new NotSupportedException($"Invalid Source Repository Type '{config.SourceRepoType}'");
         }
         return services;
     }
@@ -69,7 +71,7 @@ internal static class ServiceCollectionExtensions
                 services.AddTransient<ISlideDeckWriteRepository>(c => new LiquidVictor.Data.YamlFile.SlideDeckWriteRepository(config.SourceRepoPath));
                 break;
             default:
-                throw new NotSupportedException($"Invalid Target Repository Type '{config.SourceRepoType};");
+                throw new NotSupportedException($"Invalid Target Repository Type '{config.SourceRepoType}'");
         }
         return services;
     }

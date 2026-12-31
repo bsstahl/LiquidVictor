@@ -34,10 +34,14 @@ public class SlideBuilder
             Id = _slide.Id.Equals(Guid.Empty) ? Guid.NewGuid() : _slide.Id,
             Layout = _slide.Layout,
             NeverFullScreen = _slide.NeverFullScreen,
+            IsSectionHeading = _slide.IsSectionHeading,
+            ShowFooter = _slide.ShowFooter,
             Notes = _slide.Notes,
             Title = _slide.Title,
             TransitionIn = _slide.TransitionIn,
-            TransitionOut = _slide.TransitionOut
+            TransitionOut = _slide.TransitionOut,
+            BackgroundTransitionIn = _slide.BackgroundTransitionIn,
+            BackgroundTransitionOut = _slide.BackgroundTransitionOut
         };
     }
 
@@ -86,6 +90,28 @@ public class SlideBuilder
         return this.TransitionOut(Enum.Parse<Transition>(value));
     }
 
+    public SlideBuilder BackgroundTransitionIn(Transition value)
+    {
+        _slide.BackgroundTransitionIn = value;
+        return this;
+    }
+
+    public SlideBuilder BackgroundTransitionIn(string value)
+    {
+        return this.BackgroundTransitionIn(Enum.Parse<Transition>(value));
+    }
+
+    public SlideBuilder BackgroundTransitionOut(Transition value)
+    {
+        _slide.BackgroundTransitionOut = value;
+        return this;
+    }
+
+    public SlideBuilder BackgroundTransitionOut(string value)
+    {
+        return this.BackgroundTransitionOut(Enum.Parse<Transition>(value));
+    }
+
     public SlideBuilder BackgroundContent(ContentItemBuilder value)
     {
         _backgroundContentItemBuilder = value;
@@ -111,7 +137,7 @@ public class SlideBuilder
 
     public SlideBuilder ContentItems(ContentItem value)
     {
-        var key = _contentItemsBuilder.Any()
+        var key = _contentItemsBuilder.Count > 0
             ? _contentItemsBuilder.Max(b => b.Key) + 1
             : 0;
         return this.ContentItems(key, value);
@@ -124,7 +150,7 @@ public class SlideBuilder
 
     public SlideBuilder ContentItems(ContentItemBuilder value)
     {
-        var key = _contentItemsBuilder.Any()
+        var key = _contentItemsBuilder.Count > 0
             ? _contentItemsBuilder.Max(b => b.Key) + 1
             : 0;
         return this.ContentItems(key, value);
@@ -133,6 +159,18 @@ public class SlideBuilder
     public SlideBuilder NeverFullScreen(bool value)
     {
         _slide.NeverFullScreen = value;
+        return this;
+    }
+
+    public SlideBuilder IsSectionHeading(bool value = true)
+    {
+        _slide.IsSectionHeading = value;
+        return this;
+    }
+
+    public SlideBuilder ShowFooter(bool? value)
+    {
+        _slide.ShowFooter = value;
         return this;
     }
 

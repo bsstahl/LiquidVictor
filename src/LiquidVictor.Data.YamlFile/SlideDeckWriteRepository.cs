@@ -34,10 +34,16 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
             ThemeName = slideDeck.ThemeName,
             Title = slideDeck.Title,
             Transition = slideDeck.Transition.ToString(),
+            BackgroundTransition = slideDeck.BackgroundTransition.ToString(),
+            BackgroundContent = slideDeck.BackgroundContent?.Id.ToString() ?? string.Empty,
             Format = slideDeck.Format.ToString(),
+            FooterDisplay = slideDeck.FooterDisplay.ToString(),
             SlideDeckUrl = slideDeck.SlideDeckUrl?.ToString() ?? string.Empty,
             Includes = slideDeck.Slides.OrderBy(s => s.Key)
                 .Select(s => new Include { Id = s.Value.Id.ToString(), IncludeType = Enumerations.IncludeType.Slide.ToString() })
+                .ToArray(),
+            Resources = slideDeck.Resources
+                .Select(resource => new Resource { Name = resource.Name, Type = resource.Type, Url = resource.Url })
                 .ToArray()
         };
 
@@ -47,9 +53,11 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
         // Write SlideDeck file
         File.WriteAllText(slideDeckPath, sd.ToString());
 
-        // Write Slides
-        // TODO: Deduplicate (in case a slide is used more than once in a presentation)
-        foreach (var s in slideDeck.Slides)
+        if (slideDeck.BackgroundContent is not null)
+            this.SaveContentItem(slideDeck.BackgroundContent);
+
+        // Write each slide once, even when it appears more than once in the deck.
+        foreach (var s in slideDeck.Slides.DistinctBy(s => s.Value.Id))
             this.SaveSlide(s.Value);
     }
 
@@ -66,10 +74,14 @@ public class SlideDeckWriteRepository(string sourceFolderPath) : Interfaces.ISli
             BackgroundContent = slide.BackgroundContent?.Id.ToString() ?? string.Empty,
             Layout = slide.Layout.ToString(),
             NeverFullScreen = slide.NeverFullScreen,
+            IsSectionHeading = slide.IsSectionHeading,
+            ShowFooter = slide.ShowFooter,
             Notes = slide.Notes,
             Title = slide.Title,
             TransitionIn = slide.TransitionIn.ToString(),
             TransitionOut = slide.TransitionOut.ToString(),
+            BackgroundTransitionIn = slide.BackgroundTransitionIn.ToString(),
+            BackgroundTransitionOut = slide.BackgroundTransitionOut.ToString(),
             ContentItemIds = slide.ContentItems.OrderBy(ci => ci.Key).Select(ci => new ChildId(ci.Value.Id, ci.Value.Title)).ToArray()
         };
 
