@@ -137,7 +137,7 @@ public class SlideBuilder
 
     public SlideBuilder ContentItems(ContentItem value)
     {
-        var key = _contentItemsBuilder.Any()
+        var key = _contentItemsBuilder.Count > 0
             ? _contentItemsBuilder.Max(b => b.Key) + 1
             : 0;
         return this.ContentItems(key, value);
@@ -150,7 +150,7 @@ public class SlideBuilder
 
     public SlideBuilder ContentItems(ContentItemBuilder value)
     {
-        var key = _contentItemsBuilder.Any()
+        var key = _contentItemsBuilder.Count > 0
             ? _contentItemsBuilder.Max(b => b.Key) + 1
             : 0;
         return this.ContentItems(key, value);
