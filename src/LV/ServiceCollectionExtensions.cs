@@ -18,6 +18,8 @@ internal static class ServiceCollectionExtensions
                         var builderOptions = new LiquidVictor.Output.RevealJs.Entities.BuilderOptions()
                         {
                             BuildTitleSlide = config.BuildTitleSlide,
+                            BuildIndexSlide = config.BuildIndexSlide,
+                            BuildResourcesSlide = config.BuildResourcesSlide,
                             MakeSoloImagesFullScreen = config.MakeSoloImagesFullScreen
                         };
                         return new LiquidVictor.Output.RevealJs.Generator.Engine(config.TemplatePath, builderOptions);
@@ -29,6 +31,17 @@ internal static class ServiceCollectionExtensions
                     new LiquidVictor.Output.RemarkJs.Generator.Engine(
                         c.GetRequiredService<ILogger<LiquidVictor.Output.RemarkJs.Generator.Engine>>(),
                         config.BuildTitleSlide));
+                break;
+            case "JUPYTER":
+                services
+                    .AddTransient<IPresentationBuilder>(c =>
+                    {
+                        var builderOptions = new LiquidVictor.Output.Jupyter.Entities.BuilderOptions()
+                        {
+                            BuildTitleSlide = config.BuildTitleSlide
+                        };
+                        return new LiquidVictor.Output.Jupyter.Generator.Engine(builderOptions);
+                    });
                 break;
             default:
                 throw new NotSupportedException($"Invalid Presentation Builder '{config.OutputEngineType}'");

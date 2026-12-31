@@ -21,6 +21,7 @@ and maintaining these presentations much easer.
 
 * Some key features of the system may be:
   * Generate presentations in multiple formats and with different themes and aspect ratios
+  * Export presentations to Jupyter Notebook (`.ipynb`) format with RISE slideshow metadata
   * Allow the regeneration of all presentations containing a slide or image when that asset changes
   * Support the labeling of states so that a presentation can be regenerated as it was at a particular point in time
   * Render LaTeX mathematical expressions in slide content using MathJax
@@ -57,6 +58,82 @@ LV Build -OutputEngineType:RemarkJs -PresentationPath:<output-directory>
 ```
 
 The generated `index.html` uses Remark.js and includes the deck's Markdown slides, speaker notes, and image assets.
+
+### Automatic Index Slide
+
+For RevealJS presentations, mark slides that introduce sections to add an index of those sections automatically. When at least one slide is marked, the generated presentation ends with a full-page **Index** slide, after the resources slide if one is generated. Its links use the marked slide titles in presentation order; an empty title falls back to the slide ID. Slides are not marked by default, so decks without section headings do not get an index.
+
+In a YAML repository, set `IsSectionHeading: true` in the section slide's `Slides/<slide-id>.yaml` file, alongside its other fields:
+
+```yaml
+Title: Architecture Overview
+Layout: FullPage
+IsSectionHeading: true
+```
+
+In C#, use the slide builder:
+
+```csharp
+var slide = new SlideBuilder()
+    .Title("Architecture Overview")
+    .IsSectionHeading(true)
+    .Build();
+```
+
+Index generation is enabled by default. To omit it for a particular build, pass `--noindex` to the LV CLI. Supply your own repository path, deck ID, template path, and output directory:
+
+```sh
+dotnet run --project src/LV/LV.csproj -- Build -SourceRepoType:YamlFile "-SourceRepoPath:<repository-path>" "-SlideDeckId:<deck-guid>" "-TemplatePath:<revealjs-template-path>" "-PresentationPath:<output-directory>" --noindex
+```
+
+Omit `--noindex` to generate the index. You can also set `BuildIndexSlide` to `false` in LV's `defaults.json`, or set `BuilderOptions.BuildIndexSlide` to `false` when using the RevealJS generator directly.
+
+### Fragment Layouts
+
+For RevealJS presentations, fragment layouts reveal a slide's text Content Items one at a time. The first text item is visible when the slide loads; each advance (for example, pressing the right arrow or space bar) reveals the next item. Text items are shown in Content Item order.
+
+| Layout | Description |
+| --- | --- |
+| `FullPageFragments` | Text items in a full-width table, with no images. |
+| `ImageLeftFragments` | Images on the left and text items on the right, like `ImageLeft`. |
+| `ImageRightFragments` | Text items on the left and images on the right, like `ImageRight`. |
+
+In a YAML repository, set the slide's `Layout` in its `Slides/<slide-id>.yaml` file:
+
+```yaml
+Title: Why It Matters
+Layout: ImageRightFragments
+```
+
+In C#, pass the layout to the slide builder:
+
+```csharp
+var slide = new SlideBuilder()
+    .Title("Why It Matters")
+    .Layout(Layout.ImageRightFragments)
+    .Build();
+```
+
+The fragment is applied to the first block of each text item, so keep each item to a single paragraph or list. If an item contains several paragraphs, only its first paragraph is hidden until that item is revealed. Fragment layouts apply only to RevealJS output.
+
+### Presentation Themes
+
+RevealJS presentations select a stylesheet through the deck's `ThemeName` and use a template bundle chosen by `TemplatePath`. See [docs/themes.md](docs/themes.md) for the end-to-end theme workflow, examples of creating a custom theme from CSS or Sass, and separate guidance on other output targets and their current limitations.
+
+### Jupyter Notebook Output
+
+Use the LV CLI with `-OutputEngineType:Jupyter` to export a slide deck as a Jupyter notebook (`.ipynb`) with slideshow metadata for RISE-style presentation workflows.
+
+```sh
+dotnet run --project src/LV/LV.csproj -- Build -SourceRepoType:YamlFile "-SourceRepoPath:<repository-path>" "-SlideDeckId:<deck-guid>" "-PresentationPath:<output-directory-or-notebook-file>" -OutputEngineType:Jupyter
+```
+
+For Jupyter output:
+
+* If `-PresentationPath` is a directory, LiquidVictor writes `presentation.ipynb` in that directory.
+* If `-PresentationPath` ends with `.ipynb`, that exact file path is used.
+* Deck `ThemeName` and `Transition` are written into notebook `metadata.livereveal`.
+* `--notitle` disables the optional generated title slide.
 
 ### LaTeX Math Support
 
